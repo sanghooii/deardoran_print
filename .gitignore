@@ -7,3 +7,6 @@ out/
 !editor/**/*.jpg
 __pycache__/
 .venv/
+
+# 상세페이지 미리보기(로컬 확인용)
+smartstore/card/_*
