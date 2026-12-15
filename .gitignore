@@ -1,0 +1,8 @@
+# 고객 개인정보(사진·주문정보)와 생성물은 저장소에 올리지 않는다
+orders/
+out/
+*.jpg
+*.jpeg
+*.heic
+__pycache__/
+.venv/
