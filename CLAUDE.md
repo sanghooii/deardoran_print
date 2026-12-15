@@ -50,3 +50,6 @@
   절차 전체는 `.claude/skills/deardoran-cards/SKILL.md`.
 - 점검: `python3 tests/test_cards.py` (합성 사진으로 3유형·예외 상황 확인 + 편집기 좌표 selftest).
 - 필요한 패키지: `pip install -r requirements.txt` (+ 달력 렌더는 Chromium).
+
+## 보류 작업
+- `docs/보류작업.md` — 보안·개인정보 점검. 다른 세팅(달력 자동화, 레드프린팅 업로드)이 끝나면 사용자에게 먼저 리마인드한다.

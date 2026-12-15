@@ -417,6 +417,23 @@ function layoutAllPhotos() {
 
 /* 정보카드 값이 길면 말줄임 대신 살짝 작게 줄여서 실제 인쇄물처럼 한 줄에 넣습니다. */
 function fitInfoValues() {
+  /* 얼굴 명패·정보카드 이름 배지 — 인쇄물(dd/cardparts.plate_fit, cardlib.info_name_size)처럼
+     넘치면 말줄임 대신 글자를 줄여 전부 보여 줍니다. */
+  document.querySelectorAll(".face-card .fp-name, .info-card .ic-name-badge").forEach((el) => {
+    if (!el.offsetWidth) return;
+    const inline = el.dataset.baseSize || el.style.fontSize || "";
+    el.dataset.baseSize = inline;
+    el.style.fontSize = inline;
+    const base = parseFloat(getComputedStyle(el).fontSize) || 0;
+    const min = base * 0.5;
+    let size = base;
+    let guard = 0;
+    while (el.scrollWidth > el.clientWidth + 1 && size > min && guard < 30) {
+      size = Math.max(min, size - base * 0.03);
+      el.style.fontSize = size + "px";
+      guard += 1;
+    }
+  });
   document.querySelectorAll(".info-card .ic-row .v").forEach((el) => {
     if (!el.offsetWidth) return; // 화면에 없는 카드
     el.style.fontSize = "";

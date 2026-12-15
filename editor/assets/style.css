@@ -142,11 +142,13 @@ header.top p { margin: 0 auto; max-width: 520px; color: var(--ink-soft); font-si
 .face-card .face-photo .placeholder { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; }
 .face-card .face-photo .placeholder svg { width: 92%; height: 92%; }
 .face-card .drag-hint { position: absolute; left: 50%; bottom: 2.6cqw; transform: translateX(-50%); z-index: 4; background: rgba(61,44,37,.76); color: #FBF6EA; font-size: max(7px, 2.5cqw); padding: 0.6cqw 2.4cqw; border-radius: 999px; pointer-events: none; white-space: nowrap; }
-/* 같은 사진 찾기(이름·호칭) — 얼굴 아래 작은 명패. 실물 인쇄와 같은 자리·크기 */
+/* 같은 사진 찾기(이름·호칭) — 얼굴 아래 작은 명패. 실물 인쇄와 같은 자리·크기
+   2026-12-15: 인쇄 확정본(2026-12-14)과 같게 top 114cqw — 아치 하단(121.2cqw)에 약 40% 겹치게 올림.
+   긴 글자는 말줄임 대신 fitInfoValues()가 글자를 줄여 인쇄물처럼 전부 보여 줍니다. */
 .face-card .fp-name {
   position: absolute;
   left: 50%;
-  bottom: 6.2cqw;
+  top: 114cqw;
   transform: translateX(-50%);
   z-index: 3;
   max-width: 64cqw;
