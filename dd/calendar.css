@@ -1,0 +1,140 @@
+/* 디어도란 생일달력 확정 양식 (2026-12-14) — legacy/calendar/calendar-family10.html 의 <style> 그대로.
+   바꾼 것: 폰트 경로만 (Pretendard 는 PDF에 Type0 로 들어가도록 TrueType 변환본 .ttf 사용). 아래 dd 확장 블록은 dd/calendar.py 가 덧붙인다. */
+
+@font-face{font-family:"Ptd";src:url("{FONTS}/Pretendard-Regular.ttf");font-weight:400}
+@font-face{font-family:"Ptd";src:url("{FONTS}/Pretendard-Medium.ttf");font-weight:500}
+@font-face{font-family:"Ptd";src:url("{FONTS}/Pretendard-SemiBold.ttf");font-weight:600}
+/* DD Serif: 피클 확정 시안과 같은 모양 — 라틴 FreeSerif, 한글 Noto Serif KR (docs/재현검증_20261215.md) */
+@font-face{font-family:"DD Serif";src:url("{FONTS}/NotoSerifKR-Regular.ttf");unicode-range:U+1100-11FF,U+3000-303F,U+3130-318F,U+AC00-D7AF}
+@font-face{font-family:"DD Serif";src:url("{FONTS}/FreeSerif.ttf");unicode-range:U+0000-2FFF}
+
+:root{
+  --paper:#FAF5EC;
+  --paper-2:#F6EDDF;
+  --cocoa:#3D2C25;
+  --latte:#967963;
+  --latte-lt:#B49B84;
+  --sun:#B0603C;
+  --line:rgba(61,44,37,.16);
+  --frame:rgba(61,44,37,.28);
+}
+@page{size:301mm 424mm;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--paper)}
+body{font-family:"Ptd",sans-serif;color:var(--cocoa);-webkit-font-smoothing:antialiased}
+
+.page{
+  position:relative;width:301mm;height:424mm;overflow:hidden;background:var(--paper);
+  break-after:page;page-break-after:always;
+}
+.page:last-child{break-after:auto;page-break-after:auto}
+
+/* ── 공통 브랜드 줄 ─────────────────────────────────── */
+.brand{position:absolute;left:16mm;right:16mm;top:26mm;height:9mm;display:flex;align-items:center;gap:3mm;
+  padding-bottom:2.6mm;border-bottom:.2mm solid var(--line)}
+.brand img{height:6mm;width:auto;object-fit:contain}
+.brand .word{font-family:"DD Serif",serif;font-size:4.4mm;letter-spacing:.02em}
+.brand .kr{font-size:2.2mm;letter-spacing:.34em;color:var(--latte-lt);padding-left:3.2mm;
+  margin-left:.6mm;border-left:.2mm solid var(--line)}
+.brand .right{margin-left:auto;font-size:2.2mm;letter-spacing:.26em;color:var(--latte-lt)}
+
+/* ── 마스트헤드 ─────────────────────────────────────── */
+.mast{position:absolute;left:16mm;right:16mm;top:38mm;height:56mm;display:flex;align-items:flex-end}
+.num-block{display:flex;flex-direction:column;align-items:flex-start}
+.yr{font-family:"DD Serif",serif;font-size:5.2mm;letter-spacing:.2em;color:var(--latte);margin:0 0 2mm 1mm;line-height:1.1}
+.num{font-family:"DD Serif",serif;font-size:48mm;line-height:1;letter-spacing:.01em;color:var(--cocoa)}
+.meta{padding:0 0 8mm 6.5mm;margin-left:7mm;border-left:.2mm solid var(--line);
+  display:flex;flex-direction:column;gap:2.4mm;align-self:flex-end}
+.meta .eng{font-size:4.6mm;letter-spacing:.34em;color:var(--cocoa)}
+.meta .kr{font-size:3.1mm;letter-spacing:.14em;color:var(--latte)}
+
+/* ── 마스트 오른쪽: 이 달의 생일 ────────────────── */
+.mlist{margin-left:auto;padding-bottom:8mm;display:flex;flex-direction:column;
+  align-items:flex-end;gap:2mm;text-align:right}
+.mlist .ml-h{font-size:2.2mm;letter-spacing:.32em;color:var(--latte-lt)}
+.mlist .ml-i{font-size:3.5mm;letter-spacing:.04em;color:var(--cocoa);white-space:nowrap}
+.mlist .ml-i .d{font-family:"DD Serif",serif;letter-spacing:.1em;color:var(--latte);margin-right:1.6mm}
+.mlist .ml-i .lu{font-size:2.2mm;letter-spacing:.08em;color:var(--latte);margin-left:1.2mm}
+
+/* ── 요일 ───────────────────────────────────────────── */
+.dow{position:absolute;left:16mm;right:16mm;top:100mm;display:grid;grid-template-columns:repeat(7,1fr);
+  padding-bottom:2.6mm;border-bottom:.25mm solid var(--frame);
+  font-size:3mm;letter-spacing:.2em;color:var(--latte-lt);text-align:center}
+.dow .s{color:var(--sun)}
+.dow .a{color:var(--latte)}
+
+/* ── 그리드 ─────────────────────────────────────────── */
+.grid{position:absolute;left:16mm;right:16mm;top:108mm;bottom:32mm;display:grid;
+  grid-template-columns:repeat(7,1fr);border-left:.2mm solid var(--frame);border-top:.2mm solid var(--frame)}
+.rows-5 .grid{grid-template-rows:repeat(5,1fr)}
+.rows-6 .grid{grid-template-rows:repeat(6,1fr)}
+.c{position:relative;border-right:.2mm solid var(--frame);border-bottom:.2mm solid var(--frame);
+  padding:3mm 3.4mm}
+.n{font-size:4.6mm;font-weight:500;letter-spacing:.01em;font-feature-settings:"tnum"}
+.c.sun .n,.c.hol .n{color:var(--sun)}
+.c.sat .n{color:var(--latte)}
+.hd{position:absolute;left:3.4mm;top:10mm;font-size:2.2mm;letter-spacing:.04em;color:var(--sun);opacity:.92}
+.c.blank{background:rgba(61,44,37,.012)}
+
+/* ── 생일 칸 ────────────────────────────────────────── */
+.c.bd{background:var(--paper-2)}
+.c.bd .n{color:var(--sun)}
+.mini{position:absolute;right:3.4mm;top:3.4mm;font-size:2.4mm;letter-spacing:.14em;color:var(--latte)}
+.person{position:absolute;left:0;right:0;top:9mm;bottom:2mm;display:flex;flex-direction:column;
+  align-items:center;justify-content:center}
+.rows-6 .person{top:10mm;bottom:3mm}
+.fw{width:24mm;height:24mm;border-radius:50%;background:var(--paper);box-shadow:0 0 0 .2mm rgba(61,44,37,.22);
+  display:grid;place-items:center}
+.face{width:23.2mm;height:23.2mm;border-radius:50%;object-fit:cover;display:block}
+.rows-6 .fw{width:20.4mm;height:20.4mm}
+.rows-6 .face{width:19.6mm;height:19.6mm}
+.rows-6 .nm{font-size:4mm;margin-top:2mm}
+.nm{font-size:4.2mm;font-weight:600;letter-spacing:.06em;margin-top:2.2mm;color:var(--cocoa)}
+.lunar{font-size:2.3mm;letter-spacing:.08em;color:var(--latte);margin-top:.9mm}
+.hb{font-size:1.95mm;letter-spacing:.26em;color:var(--sun);margin-top:1.3mm}
+
+/* ── 푸터 ───────────────────────────────────────────── */
+.foot{position:absolute;left:16mm;right:16mm;bottom:12mm;display:flex;align-items:center;gap:3mm;
+  font-size:2.3mm;letter-spacing:.24em;color:var(--latte-lt)}
+.foot .fmark{height:3.4mm;width:auto;object-fit:contain;opacity:.85}
+.foot .mid{margin:0 auto;font-family:"DD Serif",serif;font-size:3mm;letter-spacing:.14em;color:var(--latte)}
+
+/* ── 표지 ───────────────────────────────────────────── */
+.page-cover{display:block}
+.cmark{position:absolute;top:28mm;left:0;right:0;text-align:center}
+.cmark img{height:16mm;width:auto}
+.cbrand{position:absolute;top:50mm;left:0;right:0;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:2mm}
+.cbrand .en{font-family:"DD Serif",serif;font-size:5.2mm;letter-spacing:.44em;text-indent:.44em}
+.cbrand .kr{font-size:2.8mm;letter-spacing:.52em;color:var(--latte);text-indent:.52em}
+.crule{position:absolute;top:72mm;left:50%;transform:translateX(-50%);width:38mm;height:.2mm;background:var(--frame)}
+.cyear{position:absolute;top:78mm;left:0;right:0;text-align:center;
+  font-family:"DD Serif",serif;font-size:84mm;line-height:.95;letter-spacing:.02em;color:var(--cocoa)}
+.ctitle{position:absolute;top:162mm;left:0;right:0;text-align:center;
+  font-size:5.2mm;letter-spacing:.4em;text-indent:.4em;color:var(--cocoa)}
+.ckr{position:absolute;top:171mm;left:0;right:0;text-align:center;
+  font-size:4.2mm;letter-spacing:.16em;color:var(--latte)}
+
+.cpeople{position:absolute;top:198mm;left:20mm;right:20mm;display:flex;flex-direction:column;gap:14mm}
+.crow{display:flex;justify-content:space-between}
+.crow .per{width:44mm;display:flex;flex-direction:column;align-items:center}
+.crow .fw{width:40mm;height:40mm}
+.crow .face{width:38.4mm;height:38.4mm}
+.crow .nm{font-size:4.4mm;margin-top:3.2mm}
+.crow .dt{font-size:2.6mm;letter-spacing:.2em;color:var(--latte);margin-top:1.4mm}
+.cline{position:absolute;top:344mm;left:0;right:0;text-align:center;
+  font-family:"DD Serif",serif;font-size:4.4mm;letter-spacing:.18em;color:var(--latte)}
+
+/* ── 표지(10장 사진판) ─────────────────────────────── */
+.cpeople{top:196mm;left:18mm;right:18mm;gap:13mm}
+.crow{justify-content:space-between}
+.crow .per{width:47mm}
+.crow .fw{width:41mm;height:41mm}
+.crow .face{width:39.4mm;height:39.4mm}
+.crow .nm{font-size:4.3mm;margin-top:3mm}
+.crow .dt{font-size:2.5mm;letter-spacing:.16em;color:var(--latte);margin-top:1.3mm;
+  white-space:nowrap}
+.crow .dt.cap{font-size:2.3mm;letter-spacing:.06em;color:var(--latte-lt)}
+.crow .dt.none{visibility:hidden}
+.cline{top:352mm}
+.foot .mid{letter-spacing:.14em}
