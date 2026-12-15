@@ -1,0 +1,11 @@
+# Netlify 설정 — 디어도란 카드 편집기 (정적 사이트)
+# publish: 정적 프론트엔드(루트). 서버 함수 없음 — 제출은 Google Apps Script 웹앱으로 보냅니다.
+
+[build]
+  publish = "."
+
+# 링크를 아는 사람만 쓰는 편집기: 검색엔진 수집 차단
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

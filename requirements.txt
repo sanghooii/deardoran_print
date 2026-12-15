@@ -1,0 +1,5 @@
+numpy
+Pillow
+pymupdf
+korean_lunar_calendar
+playwright

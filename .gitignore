@@ -4,5 +4,6 @@ out/
 *.jpg
 *.jpeg
 *.heic
+!editor/**/*.jpg
 __pycache__/
 .venv/

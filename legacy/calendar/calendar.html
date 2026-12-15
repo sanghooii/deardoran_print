@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>Dear Doran · 2027 가족 생일 달력 A3 13p</title>
+<style>
+@font-face{font-family:"Ptd";src:url("../../moyeobom-preview/assets/fonts/pretendard-regular.woff2") format("woff2");font-weight:400}
+@font-face{font-family:"Ptd";src:url("../../moyeobom-preview/assets/fonts/pretendard-medium.woff2") format("woff2");font-weight:500}
+@font-face{font-family:"Ptd";src:url("../../moyeobom-preview/assets/fonts/pretendard-semibold.woff2") format("woff2");font-weight:600}
+@font-face{font-family:"DD Serif";src:url("file:///usr/share/fonts/pickle-hwp/NotoSerifCJKkr-Regular.otf")}
+
+:root{
+  --paper:#FAF5EC;
+  --paper-2:#F6EDDF;
+  --cocoa:#3D2C25;
+  --latte:#967963;
+  --latte-lt:#B49B84;
+  --sun:#B0603C;
+  --line:rgba(61,44,37,.16);
+  --frame:rgba(61,44,37,.28);
+}
+@page{size:301mm 424mm;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--paper)}
+body{font-family:"Ptd",sans-serif;color:var(--cocoa);-webkit-font-smoothing:antialiased}
+
+.page{
+  position:relative;width:301mm;height:424mm;overflow:hidden;background:var(--paper);
+  break-after:page;page-break-after:always;
+}
+.page:last-child{break-after:auto;page-break-after:auto}
+
+/* ── 공통 브랜드 줄 ─────────────────────────────────── */
+.brand{position:absolute;left:16mm;right:16mm;top:26mm;height:9mm;display:flex;align-items:center;gap:3mm;
+  padding-bottom:2.6mm;border-bottom:.2mm solid var(--line)}
+.brand img{height:6mm;width:auto;object-fit:contain}
+.brand .word{font-family:"DD Serif",serif;font-size:4.4mm;letter-spacing:.02em}
+.brand .kr{font-size:2.2mm;letter-spacing:.34em;color:var(--latte-lt);padding-left:3.2mm;
+  margin-left:.6mm;border-left:.2mm solid var(--line)}
+.brand .right{margin-left:auto;font-size:2.2mm;letter-spacing:.26em;color:var(--latte-lt)}
+
+/* ── 마스트헤드 ─────────────────────────────────────── */
+.mast{position:absolute;left:16mm;right:16mm;top:38mm;height:56mm;display:flex;align-items:flex-end}
+.num-block{display:flex;flex-direction:column;align-items:flex-start}
+.yr{font-family:"DD Serif",serif;font-size:5.2mm;letter-spacing:.2em;color:var(--latte);margin:0 0 2mm 1mm;line-height:1.1}
+.num{font-family:"DD Serif",serif;font-size:48mm;line-height:1;letter-spacing:.01em;color:var(--cocoa)}
+.meta{padding:0 0 8mm 6.5mm;margin-left:7mm;border-left:.2mm solid var(--line);
+  display:flex;flex-direction:column;gap:2.4mm;align-self:flex-end}
+.meta .eng{font-size:4.6mm;letter-spacing:.34em;color:var(--cocoa)}
+.meta .kr{font-size:3.1mm;letter-spacing:.14em;color:var(--latte)}
+
+/* ── 마스트 오른쪽: 이 달의 생일 ────────────────── */
+.mlist{margin-left:auto;padding-bottom:8mm;display:flex;flex-direction:column;
+  align-items:flex-end;gap:2mm;text-align:right}
+.mlist .ml-h{font-size:2.2mm;letter-spacing:.32em;color:var(--latte-lt)}
+.mlist .ml-i{font-size:3.5mm;letter-spacing:.04em;color:var(--cocoa);white-space:nowrap}
+.mlist .ml-i .d{font-family:"DD Serif",serif;letter-spacing:.1em;color:var(--latte);margin-right:1.6mm}
+.mlist .ml-i .lu{font-size:2.2mm;letter-spacing:.08em;color:var(--latte);margin-left:1.2mm}
+
+/* ── 요일 ───────────────────────────────────────────── */
+.dow{position:absolute;left:16mm;right:16mm;top:100mm;display:grid;grid-template-columns:repeat(7,1fr);
+  padding-bottom:2.6mm;border-bottom:.25mm solid var(--frame);
+  font-size:3mm;letter-spacing:.2em;color:var(--latte-lt);text-align:center}
+.dow .s{color:var(--sun)}
+.dow .a{color:var(--latte)}
+
+/* ── 그리드 ─────────────────────────────────────────── */
+.grid{position:absolute;left:16mm;right:16mm;top:108mm;bottom:32mm;display:grid;
+  grid-template-columns:repeat(7,1fr);border-left:.2mm solid var(--frame);border-top:.2mm solid var(--frame)}
+.rows-5 .grid{grid-template-rows:repeat(5,1fr)}
+.rows-6 .grid{grid-template-rows:repeat(6,1fr)}
+.c{position:relative;border-right:.2mm solid var(--frame);border-bottom:.2mm solid var(--frame);
+  padding:3mm 3.4mm}
+.n{font-size:4.6mm;font-weight:500;letter-spacing:.01em;font-feature-settings:"tnum"}
+.c.sun .n,.c.hol .n{color:var(--sun)}
+.c.sat .n{color:var(--latte)}
+.hd{position:absolute;left:3.4mm;top:10mm;font-size:2.2mm;letter-spacing:.04em;color:var(--sun);opacity:.92}
+.c.blank{background:rgba(61,44,37,.012)}
+
+/* ── 생일 칸 ────────────────────────────────────────── */
+.c.bd{background:var(--paper-2)}
+.c.bd .n{color:var(--sun)}
+.mini{position:absolute;right:3.4mm;top:3.4mm;font-size:2.4mm;letter-spacing:.14em;color:var(--latte)}
+.person{position:absolute;left:0;right:0;top:9mm;bottom:2mm;display:flex;flex-direction:column;
+  align-items:center;justify-content:center}
+.rows-6 .person{top:10mm;bottom:3mm}
+.fw{width:24mm;height:24mm;border-radius:50%;background:var(--paper);box-shadow:0 0 0 .2mm rgba(61,44,37,.22);
+  display:grid;place-items:center}
+.face{width:23.2mm;height:23.2mm;border-radius:50%;object-fit:cover;display:block}
+.rows-6 .fw{width:20.4mm;height:20.4mm}
+.rows-6 .face{width:19.6mm;height:19.6mm}
+.rows-6 .nm{font-size:4mm;margin-top:2mm}
+.nm{font-size:4.2mm;font-weight:600;letter-spacing:.06em;margin-top:2.2mm;color:var(--cocoa)}
+.lunar{font-size:2.3mm;letter-spacing:.08em;color:var(--latte);margin-top:.9mm}
+.hb{font-size:1.95mm;letter-spacing:.26em;color:var(--sun);margin-top:1.3mm}
+
+/* ── 푸터 ───────────────────────────────────────────── */
+.foot{position:absolute;left:16mm;right:16mm;bottom:12mm;display:flex;align-items:center;gap:3mm;
+  font-size:2.3mm;letter-spacing:.24em;color:var(--latte-lt)}
+.foot .fmark{height:3.4mm;width:auto;object-fit:contain;opacity:.85}
+.foot .mid{margin:0 auto;font-family:"DD Serif",serif;font-size:3mm;letter-spacing:.14em;color:var(--latte)}
+
+/* ── 표지 ───────────────────────────────────────────── */
+.page-cover{display:block}
+.cmark{position:absolute;top:28mm;left:0;right:0;text-align:center}
+.cmark img{height:16mm;width:auto}
+.cbrand{position:absolute;top:50mm;left:0;right:0;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:2mm}
+.cbrand .en{font-family:"DD Serif",serif;font-size:5.2mm;letter-spacing:.44em;text-indent:.44em}
+.cbrand .kr{font-size:2.8mm;letter-spacing:.52em;color:var(--latte);text-indent:.52em}
+.crule{position:absolute;top:72mm;left:50%;transform:translateX(-50%);width:38mm;height:.2mm;background:var(--frame)}
+.cyear{position:absolute;top:78mm;left:0;right:0;text-align:center;
+  font-family:"DD Serif",serif;font-size:84mm;line-height:.95;letter-spacing:.02em;color:var(--cocoa)}
+.ctitle{position:absolute;top:162mm;left:0;right:0;text-align:center;
+  font-size:5.2mm;letter-spacing:.4em;text-indent:.4em;color:var(--cocoa)}
+.ckr{position:absolute;top:171mm;left:0;right:0;text-align:center;
+  font-size:4.2mm;letter-spacing:.16em;color:var(--latte)}
+
+.cpeople{position:absolute;top:198mm;left:20mm;right:20mm;display:flex;flex-direction:column;gap:14mm}
+.crow{display:flex;justify-content:space-between}
+.crow .per{width:44mm;display:flex;flex-direction:column;align-items:center}
+.crow .fw{width:40mm;height:40mm}
+.crow .face{width:38.4mm;height:38.4mm}
+.crow .nm{font-size:4.4mm;margin-top:3.2mm}
+.crow .dt{font-size:2.6mm;letter-spacing:.2em;color:var(--latte);margin-top:1.4mm}
+.cline{position:absolute;top:344mm;left:0;right:0;text-align:center;
+  font-family:"DD Serif",serif;font-size:4.4mm;letter-spacing:.18em;color:var(--latte)}
+</style></head><body>
+<section class="page page-cover">
+  <div class="cmark"><img src="../../deardoran-logo/monogram-cocoa.png" alt="DD"></div>
+  <div class="cbrand"><span class="en">DEAR DORAN</span><span class="kr">디어도란</span></div>
+  <div class="crule"></div>
+  <div class="cyear">2027</div>
+  <div class="ctitle">FAMILY BIRTHDAY CALENDAR</div>
+  <div class="ckr">우리 가족의 열두 달, 열 번의 생일</div>
+  <div class="cpeople"><div class="crow"><div class="per"><div class="fw"><img class="face" src="../faces/할머니.png" alt=""></div><span class="nm">김광자</span><span class="dt">07.13</span></div><div class="per"><div class="fw"><img class="face" src="../faces/엄마.png" alt=""></div><span class="nm">권문순</span><span class="dt">09.04</span></div><div class="per"><div class="fw"><img class="face" src="../faces/아빠.png" alt=""></div><span class="nm">이규원</span><span class="dt">06.12</span></div><div class="per"><div class="fw"><img class="face" src="../faces/이은별.png" alt=""></div><span class="nm">이은별</span><span class="dt">12.18</span></div><div class="per"><div class="fw"><img class="face" src="../faces/박상훈.png" alt=""></div><span class="nm">박상훈</span><span class="dt">12.10</span></div></div><div class="crow"><div class="per"><div class="fw"><img class="face" src="../faces/이한.png" alt=""></div><span class="nm">박이한</span><span class="dt">10.01</span></div><div class="per"><div class="fw"><img class="face" src="../faces/로운.png" alt=""></div><span class="nm">이로운</span><span class="dt">12.05</span></div><div class="per"><div class="fw"><img class="face" src="../faces/종원.png" alt=""></div><span class="nm">이종원</span><span class="dt">05.15</span></div><div class="per"><div class="fw"><img class="face" src="../faces/후찬.png" alt=""></div><span class="nm">이후찬</span><span class="dt">10.06</span></div><div class="per"><div class="fw"><img class="face" src="../faces/열음.png" alt=""></div><span class="nm">이열음</span><span class="dt">07.14</span></div></div></div>
+  <div class="cline">한 사람 한 사람, 잊지 않고 싶은 날</div>
+  <div class="foot">
+    <img class="fmark" src="../../deardoran-logo/monogram-cocoa.png" alt="">
+    <span>DEAR DORAN</span>
+    <span class="mid">2027 우리 가족 생일 달력</span>
+    <span>A3 &nbsp;·&nbsp; 13 SHEETS</span>
+  </div>
+</section><section class="page page-month rows-6">
+  <div class="brand">
+    <img src="../../deardoran-logo/monogram-cocoa.png" alt="DD">
+    <span class="word">Dear Doran</span><span class="kr">디어도란</span>
+    <span class="right">FAMILY BIRTHDAY CALENDAR &nbsp;·&nbsp; MMXXVII</span>
+  </div>
+
+  <div class="mast">
+    <div class="num-block">
+      <span class="yr">2027</span>
+      <span class="num">01</span>
+    </div>
+    <div class="meta">
+      <span class="eng">JANUARY</span>
+      <span class="kr">첫 번째 달 · 새해, 한 해의 시작</span>
+    </div>
+    
+  </div>
+
+  <div class="dow">
+    <span class="s">일</span><span class="">월</span><span class="">화</span><span class="">수</span><span class="">목</span><span class="">금</span><span class="a">토</span>
+  </div>
+
+  <div class="grid"><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c hol"><span class="n">1</span><span class="hd">신정</span></div><div class="c sat"><span class="n">2</span></div><div class="c sun"><span class="n">3</span></div><div class="c"><span class="n">4</span></div><div class="c"><span class="n">5</span></div><div class="c"><span class="n">6</span></div><div class="c"><span class="n">7</span></div><div class="c"><span class="n">8</span></div><div class="c sat"><span class="n">9</span></div><div class="c sun"><span class="n">10</span></div><div class="c"><span class="n">11</span></div><div class="c"><span class="n">12</span></div><div class="c"><span class="n">13</span></div><div class="c"><span class="n">14</span></div><div class="c"><span class="n">15</span></div><div class="c sat"><span class="n">16</span></div><div class="c sun"><span class="n">17</span></div><div class="c"><span class="n">18</span></div><div class="c"><span class="n">19</span></div><div class="c"><span class="n">20</span></div><div class="c"><span class="n">21</span></div><div class="c"><span class="n">22</span></div><div class="c sat"><span class="n">23</span></div><div class="c sun"><span class="n">24</span></div><div class="c"><span class="n">25</span></div><div class="c"><span class="n">26</span></div><div class="c"><span class="n">27</span></div><div class="c"><span class="n">28</span></div><div class="c"><span class="n">29</span></div><div class="c sat"><span class="n">30</span></div><div class="c sun"><span class="n">31</span></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div></div>
+
+  <div class="foot">
+    <img class="fmark" src="../../deardoran-logo/monogram-cocoa.png" alt="">
+    <span>DEAR DORAN</span>
+    <span class="mid">우리 가족 생일 달력</span>
+    <span>2027 &nbsp;·&nbsp; 01 / 12</span>
+  </div>
+</section><section class="page page-month rows-5">
+  <div class="brand">
+    <img src="../../deardoran-logo/monogram-cocoa.png" alt="DD">
+    <span class="word">Dear Doran</span><span class="kr">디어도란</span>
+    <span class="right">FAMILY BIRTHDAY CALENDAR &nbsp;·&nbsp; MMXXVII</span>
+  </div>
+
+  <div class="mast">
+    <div class="num-block">
+      <span class="yr">2027</span>
+      <span class="num">02</span>
+    </div>
+    <div class="meta">
+      <span class="eng">FEBRUARY</span>
+      <span class="kr">두 번째 달 · 설날, 온 가족이 모이는 달</span>
+    </div>
+    
+  </div>
+
+  <div class="dow">
+    <span class="s">일</span><span class="">월</span><span class="">화</span><span class="">수</span><span class="">목</span><span class="">금</span><span class="a">토</span>
+  </div>
+
+  <div class="grid"><div class="c blank"></div><div class="c"><span class="n">1</span></div><div class="c"><span class="n">2</span></div><div class="c"><span class="n">3</span></div><div class="c"><span class="n">4</span></div><div class="c"><span class="n">5</span></div><div class="c sat hol"><span class="n">6</span><span class="hd">설 연휴</span></div><div class="c sun hol"><span class="n">7</span><span class="hd">설날</span></div><div class="c hol"><span class="n">8</span><span class="hd">설 연휴</span></div><div class="c hol"><span class="n">9</span><span class="hd">대체공휴일</span></div><div class="c"><span class="n">10</span></div><div class="c"><span class="n">11</span></div><div class="c"><span class="n">12</span></div><div class="c sat"><span class="n">13</span></div><div class="c sun"><span class="n">14</span></div><div class="c"><span class="n">15</span></div><div class="c"><span class="n">16</span></div><div class="c"><span class="n">17</span></div><div class="c"><span class="n">18</span></div><div class="c"><span class="n">19</span></div><div class="c sat"><span class="n">20</span></div><div class="c sun"><span class="n">21</span></div><div class="c"><span class="n">22</span></div><div class="c"><span class="n">23</span></div><div class="c"><span class="n">24</span></div><div class="c"><span class="n">25</span></div><div class="c"><span class="n">26</span></div><div class="c sat"><span class="n">27</span></div><div class="c sun"><span class="n">28</span></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div></div>
+
+  <div class="foot">
+    <img class="fmark" src="../../deardoran-logo/monogram-cocoa.png" alt="">
+    <span>DEAR DORAN</span>
+    <span class="mid">우리 가족 생일 달력</span>
+    <span>2027 &nbsp;·&nbsp; 02 / 12</span>
+  </div>
+</section><section class="page page-month rows-5">
+  <div class="brand">
+    <img src="../../deardoran-logo/monogram-cocoa.png" alt="DD">
+    <span class="word">Dear Doran</span><span class="kr">디어도란</span>
+    <span class="right">FAMILY BIRTHDAY CALENDAR &nbsp;·&nbsp; MMXXVII</span>
+  </div>
+
+  <div class="mast">
+    <div class="num-block">
+      <span class="yr">2027</span>
+      <span class="num">03</span>
+    </div>
+    <div class="meta">
+      <span class="eng">MARCH</span>
+      <span class="kr">세 번째 달 · 봄이 오는 길목</span>
+    </div>
+    
+  </div>
+
+  <div class="dow">
+    <span class="s">일</span><span class="">월</span><span class="">화</span><span class="">수</span><span class="">목</span><span class="">금</span><span class="a">토</span>
+  </div>
+
+  <div class="grid"><div class="c blank"></div><div class="c hol"><span class="n">1</span><span class="hd">삼일절</span></div><div class="c"><span class="n">2</span></div><div class="c"><span class="n">3</span></div><div class="c"><span class="n">4</span></div><div class="c"><span class="n">5</span></div><div class="c sat"><span class="n">6</span></div><div class="c sun"><span class="n">7</span></div><div class="c"><span class="n">8</span></div><div class="c"><span class="n">9</span></div><div class="c"><span class="n">10</span></div><div class="c"><span class="n">11</span></div><div class="c"><span class="n">12</span></div><div class="c sat"><span class="n">13</span></div><div class="c sun"><span class="n">14</span></div><div class="c"><span class="n">15</span></div><div class="c"><span class="n">16</span></div><div class="c"><span class="n">17</span></div><div class="c"><span class="n">18</span></div><div class="c"><span class="n">19</span></div><div class="c sat"><span class="n">20</span></div><div class="c sun"><span class="n">21</span></div><div class="c"><span class="n">22</span></div><div class="c"><span class="n">23</span></div><div class="c"><span class="n">24</span></div><div class="c"><span class="n">25</span></div><div class="c"><span class="n">26</span></div><div class="c sat"><span class="n">27</span></div><div class="c sun"><span class="n">28</span></div><div class="c"><span class="n">29</span></div><div class="c"><span class="n">30</span></div><div class="c"><span class="n">31</span></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div></div>
+
+  <div class="foot">
+    <img class="fmark" src="../../deardoran-logo/monogram-cocoa.png" alt="">
+    <span>DEAR DORAN</span>
+    <span class="mid">우리 가족 생일 달력</span>
+    <span>2027 &nbsp;·&nbsp; 03 / 12</span>
+  </div>
+</section><section class="page page-month rows-5">
+  <div class="brand">
+    <img src="../../deardoran-logo/monogram-cocoa.png" alt="DD">
+    <span class="word">Dear Doran</span><span class="kr">디어도란</span>
+    <span class="right">FAMILY BIRTHDAY CALENDAR &nbsp;·&nbsp; MMXXVII</span>
+  </div>
+
+  <div class="mast">
+    <div class="num-block">
+      <span class="yr">2027</span>
+      <span class="num">04</span>
+    </div>
+    <div class="meta">
+      <span class="eng">APRIL</span>
+      <span class="kr">네 번째 달 · 꽃이 피는 달</span>
+    </div>
+    
+  </div>
+
+  <div class="dow">
+    <span class="s">일</span><span class="">월</span><span class="">화</span><span class="">수</span><span class="">목</span><span class="">금</span><span class="a">토</span>
+  </div>
+
+  <div class="grid"><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c"><span class="n">1</span></div><div class="c"><span class="n">2</span></div><div class="c sat"><span class="n">3</span></div><div class="c sun"><span class="n">4</span></div><div class="c"><span class="n">5</span></div><div class="c"><span class="n">6</span></div><div class="c"><span class="n">7</span></div><div class="c"><span class="n">8</span></div><div class="c"><span class="n">9</span></div><div class="c sat"><span class="n">10</span></div><div class="c sun"><span class="n">11</span></div><div class="c"><span class="n">12</span></div><div class="c"><span class="n">13</span></div><div class="c"><span class="n">14</span></div><div class="c"><span class="n">15</span></div><div class="c"><span class="n">16</span></div><div class="c sat"><span class="n">17</span></div><div class="c sun"><span class="n">18</span></div><div class="c"><span class="n">19</span></div><div class="c"><span class="n">20</span></div><div class="c"><span class="n">21</span></div><div class="c"><span class="n">22</span></div><div class="c"><span class="n">23</span></div><div class="c sat"><span class="n">24</span></div><div class="c sun"><span class="n">25</span></div><div class="c"><span class="n">26</span></div><div class="c"><span class="n">27</span></div><div class="c"><span class="n">28</span></div><div class="c"><span class="n">29</span></div><div class="c"><span class="n">30</span></div><div class="c blank"></div></div>
+
+  <div class="foot">
+    <img class="fmark" src="../../deardoran-logo/monogram-cocoa.png" alt="">
+    <span>DEAR DORAN</span>
+    <span class="mid">우리 가족 생일 달력</span>
+    <span>2027 &nbsp;·&nbsp; 04 / 12</span>
+  </div>
+</section><section class="page page-month rows-6">
+  <div class="brand">
+    <img src="../../deardoran-logo/monogram-cocoa.png" alt="DD">
+    <span class="word">Dear Doran</span><span class="kr">디어도란</span>
+    <span class="right">FAMILY BIRTHDAY CALENDAR &nbsp;·&nbsp; MMXXVII</span>
+  </div>
+
+  <div class="mast">
+    <div class="num-block">
+      <span class="yr">2027</span>
+      <span class="num">05</span>
+    </div>
+    <div class="meta">
+      <span class="eng">MAY</span>
+      <span class="kr">다섯 번째 달 · 가정의 달</span>
+    </div>
+    <div class="mlist"><span class="ml-h">이 달의 생일</span><span class="ml-i"><span class="d">05.15</span>이종원</span></div>
+  </div>
+
+  <div class="dow">
+    <span class="s">일</span><span class="">월</span><span class="">화</span><span class="">수</span><span class="">목</span><span class="">금</span><span class="a">토</span>
+  </div>
+
+  <div class="grid"><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c sat hol"><span class="n">1</span><span class="hd">노동절</span></div><div class="c sun"><span class="n">2</span></div><div class="c hol"><span class="n">3</span><span class="hd">대체공휴일</span></div><div class="c"><span class="n">4</span></div><div class="c hol"><span class="n">5</span><span class="hd">어린이날</span></div><div class="c"><span class="n">6</span></div><div class="c"><span class="n">7</span></div><div class="c sat"><span class="n">8</span></div><div class="c sun"><span class="n">9</span></div><div class="c"><span class="n">10</span></div><div class="c"><span class="n">11</span></div><div class="c"><span class="n">12</span></div><div class="c hol"><span class="n">13</span><span class="hd">부처님오신날</span></div><div class="c"><span class="n">14</span></div><div class="c sat bd"><span class="n">15</span><span class="mini">05.15</span><div class="person"><div class="fw"><img class="face" src="../faces/종원.png" alt=""></div><span class="nm">이종원</span><span class="hb">HAPPY BIRTHDAY</span></div></div><div class="c sun"><span class="n">16</span></div><div class="c"><span class="n">17</span></div><div class="c"><span class="n">18</span></div><div class="c"><span class="n">19</span></div><div class="c"><span class="n">20</span></div><div class="c"><span class="n">21</span></div><div class="c sat"><span class="n">22</span></div><div class="c sun"><span class="n">23</span></div><div class="c"><span class="n">24</span></div><div class="c"><span class="n">25</span></div><div class="c"><span class="n">26</span></div><div class="c"><span class="n">27</span></div><div class="c"><span class="n">28</span></div><div class="c sat"><span class="n">29</span></div><div class="c sun"><span class="n">30</span></div><div class="c"><span class="n">31</span></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div></div>
+
+  <div class="foot">
+    <img class="fmark" src="../../deardoran-logo/monogram-cocoa.png" alt="">
+    <span>DEAR DORAN</span>
+    <span class="mid">우리 가족 생일 달력</span>
+    <span>2027 &nbsp;·&nbsp; 05 / 12</span>
+  </div>
+</section><section class="page page-month rows-5">
+  <div class="brand">
+    <img src="../../deardoran-logo/monogram-cocoa.png" alt="DD">
+    <span class="word">Dear Doran</span><span class="kr">디어도란</span>
+    <span class="right">FAMILY BIRTHDAY CALENDAR &nbsp;·&nbsp; MMXXVII</span>
+  </div>
+
+  <div class="mast">
+    <div class="num-block">
+      <span class="yr">2027</span>
+      <span class="num">06</span>
+    </div>
+    <div class="meta">
+      <span class="eng">JUNE</span>
+      <span class="kr">여섯 번째 달 · 아빠의 생신, 여름의 문턱</span>
+    </div>
+    <div class="mlist"><span class="ml-h">이 달의 생일</span><span class="ml-i"><span class="d">06.12</span>이규원<span class="lu">음 5.8</span></span></div>
+  </div>
+
+  <div class="dow">
+    <span class="s">일</span><span class="">월</span><span class="">화</span><span class="">수</span><span class="">목</span><span class="">금</span><span class="a">토</span>
+  </div>
+
+  <div class="grid"><div class="c blank"></div><div class="c blank"></div><div class="c"><span class="n">1</span></div><div class="c"><span class="n">2</span></div><div class="c"><span class="n">3</span></div><div class="c"><span class="n">4</span></div><div class="c sat"><span class="n">5</span></div><div class="c sun hol"><span class="n">6</span><span class="hd">현충일</span></div><div class="c"><span class="n">7</span></div><div class="c"><span class="n">8</span></div><div class="c"><span class="n">9</span></div><div class="c"><span class="n">10</span></div><div class="c"><span class="n">11</span></div><div class="c sat bd"><span class="n">12</span><span class="mini">06.12</span><div class="person"><div class="fw"><img class="face" src="../faces/아빠.png" alt=""></div><span class="nm">이규원</span><span class="lunar">(음 5.8)</span><span class="hb">HAPPY BIRTHDAY</span></div></div><div class="c sun"><span class="n">13</span></div><div class="c"><span class="n">14</span></div><div class="c"><span class="n">15</span></div><div class="c"><span class="n">16</span></div><div class="c"><span class="n">17</span></div><div class="c"><span class="n">18</span></div><div class="c sat"><span class="n">19</span></div><div class="c sun"><span class="n">20</span></div><div class="c"><span class="n">21</span></div><div class="c"><span class="n">22</span></div><div class="c"><span class="n">23</span></div><div class="c"><span class="n">24</span></div><div class="c"><span class="n">25</span></div><div class="c sat"><span class="n">26</span></div><div class="c sun"><span class="n">27</span></div><div class="c"><span class="n">28</span></div><div class="c"><span class="n">29</span></div><div class="c"><span class="n">30</span></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div></div>
+
+  <div class="foot">
+    <img class="fmark" src="../../deardoran-logo/monogram-cocoa.png" alt="">
+    <span>DEAR DORAN</span>
+    <span class="mid">우리 가족 생일 달력</span>
+    <span>2027 &nbsp;·&nbsp; 06 / 12</span>
+  </div>
+</section><section class="page page-month rows-5">
+  <div class="brand">
+    <img src="../../deardoran-logo/monogram-cocoa.png" alt="DD">
+    <span class="word">Dear Doran</span><span class="kr">디어도란</span>
+    <span class="right">FAMILY BIRTHDAY CALENDAR &nbsp;·&nbsp; MMXXVII</span>
+  </div>
+
+  <div class="mast">
+    <div class="num-block">
+      <span class="yr">2027</span>
+      <span class="num">07</span>
+    </div>
+    <div class="meta">
+      <span class="eng">JULY</span>
+      <span class="kr">일곱 번째 달 · 할머니의 생신, 한여름</span>
+    </div>
+    <div class="mlist"><span class="ml-h">이 달의 생일</span><span class="ml-i"><span class="d">07.13</span>김광자<span class="lu">음 6.10</span></span><span class="ml-i"><span class="d">07.14</span>이열음</span></div>
+  </div>
+
+  <div class="dow">
+    <span class="s">일</span><span class="">월</span><span class="">화</span><span class="">수</span><span class="">목</span><span class="">금</span><span class="a">토</span>
+  </div>
+
+  <div class="grid"><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c"><span class="n">1</span></div><div class="c"><span class="n">2</span></div><div class="c sat"><span class="n">3</span></div><div class="c sun"><span class="n">4</span></div><div class="c"><span class="n">5</span></div><div class="c"><span class="n">6</span></div><div class="c"><span class="n">7</span></div><div class="c"><span class="n">8</span></div><div class="c"><span class="n">9</span></div><div class="c sat"><span class="n">10</span></div><div class="c sun"><span class="n">11</span></div><div class="c"><span class="n">12</span></div><div class="c bd"><span class="n">13</span><span class="mini">07.13</span><div class="person"><div class="fw"><img class="face" src="../faces/할머니.png" alt=""></div><span class="nm">김광자</span><span class="lunar">(음 6.10)</span><span class="hb">HAPPY BIRTHDAY</span></div></div><div class="c bd"><span class="n">14</span><span class="mini">07.14</span><div class="person"><div class="fw"><img class="face" src="../faces/열음.png" alt=""></div><span class="nm">이열음</span><span class="hb">HAPPY BIRTHDAY</span></div></div><div class="c"><span class="n">15</span></div><div class="c"><span class="n">16</span></div><div class="c sat hol"><span class="n">17</span><span class="hd">제헌절</span></div><div class="c sun"><span class="n">18</span></div><div class="c hol"><span class="n">19</span><span class="hd">대체공휴일</span></div><div class="c"><span class="n">20</span></div><div class="c"><span class="n">21</span></div><div class="c"><span class="n">22</span></div><div class="c"><span class="n">23</span></div><div class="c sat"><span class="n">24</span></div><div class="c sun"><span class="n">25</span></div><div class="c"><span class="n">26</span></div><div class="c"><span class="n">27</span></div><div class="c"><span class="n">28</span></div><div class="c"><span class="n">29</span></div><div class="c"><span class="n">30</span></div><div class="c sat"><span class="n">31</span></div></div>
+
+  <div class="foot">
+    <img class="fmark" src="../../deardoran-logo/monogram-cocoa.png" alt="">
+    <span>DEAR DORAN</span>
+    <span class="mid">우리 가족 생일 달력</span>
+    <span>2027 &nbsp;·&nbsp; 07 / 12</span>
+  </div>
+</section><section class="page page-month rows-5">
+  <div class="brand">
+    <img src="../../deardoran-logo/monogram-cocoa.png" alt="DD">
+    <span class="word">Dear Doran</span><span class="kr">디어도란</span>
+    <span class="right">FAMILY BIRTHDAY CALENDAR &nbsp;·&nbsp; MMXXVII</span>
+  </div>
+
+  <div class="mast">
+    <div class="num-block">
+      <span class="yr">2027</span>
+      <span class="num">08</span>
+    </div>
+    <div class="meta">
+      <span class="eng">AUGUST</span>
+      <span class="kr">여덟 번째 달 · 무더위 한가운데</span>
+    </div>
+    
+  </div>
+
+  <div class="dow">
+    <span class="s">일</span><span class="">월</span><span class="">화</span><span class="">수</span><span class="">목</span><span class="">금</span><span class="a">토</span>
+  </div>
+
+  <div class="grid"><div class="c sun"><span class="n">1</span></div><div class="c"><span class="n">2</span></div><div class="c"><span class="n">3</span></div><div class="c"><span class="n">4</span></div><div class="c"><span class="n">5</span></div><div class="c"><span class="n">6</span></div><div class="c sat"><span class="n">7</span></div><div class="c sun"><span class="n">8</span></div><div class="c"><span class="n">9</span></div><div class="c"><span class="n">10</span></div><div class="c"><span class="n">11</span></div><div class="c"><span class="n">12</span></div><div class="c"><span class="n">13</span></div><div class="c sat"><span class="n">14</span></div><div class="c sun hol"><span class="n">15</span><span class="hd">광복절</span></div><div class="c hol"><span class="n">16</span><span class="hd">대체공휴일</span></div><div class="c"><span class="n">17</span></div><div class="c"><span class="n">18</span></div><div class="c"><span class="n">19</span></div><div class="c"><span class="n">20</span></div><div class="c sat"><span class="n">21</span></div><div class="c sun"><span class="n">22</span></div><div class="c"><span class="n">23</span></div><div class="c"><span class="n">24</span></div><div class="c"><span class="n">25</span></div><div class="c"><span class="n">26</span></div><div class="c"><span class="n">27</span></div><div class="c sat"><span class="n">28</span></div><div class="c sun"><span class="n">29</span></div><div class="c"><span class="n">30</span></div><div class="c"><span class="n">31</span></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div></div>
+
+  <div class="foot">
+    <img class="fmark" src="../../deardoran-logo/monogram-cocoa.png" alt="">
+    <span>DEAR DORAN</span>
+    <span class="mid">우리 가족 생일 달력</span>
+    <span>2027 &nbsp;·&nbsp; 08 / 12</span>
+  </div>
+</section><section class="page page-month rows-5">
+  <div class="brand">
+    <img src="../../deardoran-logo/monogram-cocoa.png" alt="DD">
+    <span class="word">Dear Doran</span><span class="kr">디어도란</span>
+    <span class="right">FAMILY BIRTHDAY CALENDAR &nbsp;·&nbsp; MMXXVII</span>
+  </div>
+
+  <div class="mast">
+    <div class="num-block">
+      <span class="yr">2027</span>
+      <span class="num">09</span>
+    </div>
+    <div class="meta">
+      <span class="eng">SEPTEMBER</span>
+      <span class="kr">아홉 번째 달 · 엄마의 생신, 초가을</span>
+    </div>
+    <div class="mlist"><span class="ml-h">이 달의 생일</span><span class="ml-i"><span class="d">09.04</span>권문순<span class="lu">음 8.4</span></span></div>
+  </div>
+
+  <div class="dow">
+    <span class="s">일</span><span class="">월</span><span class="">화</span><span class="">수</span><span class="">목</span><span class="">금</span><span class="a">토</span>
+  </div>
+
+  <div class="grid"><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c"><span class="n">1</span></div><div class="c"><span class="n">2</span></div><div class="c"><span class="n">3</span></div><div class="c sat bd"><span class="n">4</span><span class="mini">09.04</span><div class="person"><div class="fw"><img class="face" src="../faces/엄마.png" alt=""></div><span class="nm">권문순</span><span class="lunar">(음 8.4)</span><span class="hb">HAPPY BIRTHDAY</span></div></div><div class="c sun"><span class="n">5</span></div><div class="c"><span class="n">6</span></div><div class="c"><span class="n">7</span></div><div class="c"><span class="n">8</span></div><div class="c"><span class="n">9</span></div><div class="c"><span class="n">10</span></div><div class="c sat"><span class="n">11</span></div><div class="c sun"><span class="n">12</span></div><div class="c"><span class="n">13</span></div><div class="c hol"><span class="n">14</span><span class="hd">추석 연휴</span></div><div class="c hol"><span class="n">15</span><span class="hd">추석</span></div><div class="c hol"><span class="n">16</span><span class="hd">추석 연휴</span></div><div class="c"><span class="n">17</span></div><div class="c sat"><span class="n">18</span></div><div class="c sun"><span class="n">19</span></div><div class="c"><span class="n">20</span></div><div class="c"><span class="n">21</span></div><div class="c"><span class="n">22</span></div><div class="c"><span class="n">23</span></div><div class="c"><span class="n">24</span></div><div class="c sat"><span class="n">25</span></div><div class="c sun"><span class="n">26</span></div><div class="c"><span class="n">27</span></div><div class="c"><span class="n">28</span></div><div class="c"><span class="n">29</span></div><div class="c"><span class="n">30</span></div><div class="c blank"></div><div class="c blank"></div></div>
+
+  <div class="foot">
+    <img class="fmark" src="../../deardoran-logo/monogram-cocoa.png" alt="">
+    <span>DEAR DORAN</span>
+    <span class="mid">우리 가족 생일 달력</span>
+    <span>2027 &nbsp;·&nbsp; 09 / 12</span>
+  </div>
+</section><section class="page page-month rows-6">
+  <div class="brand">
+    <img src="../../deardoran-logo/monogram-cocoa.png" alt="DD">
+    <span class="word">Dear Doran</span><span class="kr">디어도란</span>
+    <span class="right">FAMILY BIRTHDAY CALENDAR &nbsp;·&nbsp; MMXXVII</span>
+  </div>
+
+  <div class="mast">
+    <div class="num-block">
+      <span class="yr">2027</span>
+      <span class="num">10</span>
+    </div>
+    <div class="meta">
+      <span class="eng">OCTOBER</span>
+      <span class="kr">열 번째 달 · 아이한과 후찬의 달</span>
+    </div>
+    <div class="mlist"><span class="ml-h">이 달의 생일</span><span class="ml-i"><span class="d">10.01</span>박이한</span><span class="ml-i"><span class="d">10.06</span>이후찬</span></div>
+  </div>
+
+  <div class="dow">
+    <span class="s">일</span><span class="">월</span><span class="">화</span><span class="">수</span><span class="">목</span><span class="">금</span><span class="a">토</span>
+  </div>
+
+  <div class="grid"><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c bd"><span class="n">1</span><span class="mini">10.01</span><div class="person"><div class="fw"><img class="face" src="../faces/이한.png" alt=""></div><span class="nm">박이한</span><span class="hb">HAPPY BIRTHDAY</span></div></div><div class="c sat"><span class="n">2</span></div><div class="c sun hol"><span class="n">3</span><span class="hd">개천절</span></div><div class="c hol"><span class="n">4</span><span class="hd">대체공휴일</span></div><div class="c"><span class="n">5</span></div><div class="c bd"><span class="n">6</span><span class="mini">10.06</span><div class="person"><div class="fw"><img class="face" src="../faces/후찬.png" alt=""></div><span class="nm">이후찬</span><span class="hb">HAPPY BIRTHDAY</span></div></div><div class="c"><span class="n">7</span></div><div class="c"><span class="n">8</span></div><div class="c sat hol"><span class="n">9</span><span class="hd">한글날</span></div><div class="c sun"><span class="n">10</span></div><div class="c hol"><span class="n">11</span><span class="hd">대체공휴일</span></div><div class="c"><span class="n">12</span></div><div class="c"><span class="n">13</span></div><div class="c"><span class="n">14</span></div><div class="c"><span class="n">15</span></div><div class="c sat"><span class="n">16</span></div><div class="c sun"><span class="n">17</span></div><div class="c"><span class="n">18</span></div><div class="c"><span class="n">19</span></div><div class="c"><span class="n">20</span></div><div class="c"><span class="n">21</span></div><div class="c"><span class="n">22</span></div><div class="c sat"><span class="n">23</span></div><div class="c sun"><span class="n">24</span></div><div class="c"><span class="n">25</span></div><div class="c"><span class="n">26</span></div><div class="c"><span class="n">27</span></div><div class="c"><span class="n">28</span></div><div class="c"><span class="n">29</span></div><div class="c sat"><span class="n">30</span></div><div class="c sun"><span class="n">31</span></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div></div>
+
+  <div class="foot">
+    <img class="fmark" src="../../deardoran-logo/monogram-cocoa.png" alt="">
+    <span>DEAR DORAN</span>
+    <span class="mid">우리 가족 생일 달력</span>
+    <span>2027 &nbsp;·&nbsp; 10 / 12</span>
+  </div>
+</section><section class="page page-month rows-5">
+  <div class="brand">
+    <img src="../../deardoran-logo/monogram-cocoa.png" alt="DD">
+    <span class="word">Dear Doran</span><span class="kr">디어도란</span>
+    <span class="right">FAMILY BIRTHDAY CALENDAR &nbsp;·&nbsp; MMXXVII</span>
+  </div>
+
+  <div class="mast">
+    <div class="num-block">
+      <span class="yr">2027</span>
+      <span class="num">11</span>
+    </div>
+    <div class="meta">
+      <span class="eng">NOVEMBER</span>
+      <span class="kr">열한 번째 달 · 겨울을 준비하는 달</span>
+    </div>
+    
+  </div>
+
+  <div class="dow">
+    <span class="s">일</span><span class="">월</span><span class="">화</span><span class="">수</span><span class="">목</span><span class="">금</span><span class="a">토</span>
+  </div>
+
+  <div class="grid"><div class="c blank"></div><div class="c"><span class="n">1</span></div><div class="c"><span class="n">2</span></div><div class="c"><span class="n">3</span></div><div class="c"><span class="n">4</span></div><div class="c"><span class="n">5</span></div><div class="c sat"><span class="n">6</span></div><div class="c sun"><span class="n">7</span></div><div class="c"><span class="n">8</span></div><div class="c"><span class="n">9</span></div><div class="c"><span class="n">10</span></div><div class="c"><span class="n">11</span></div><div class="c"><span class="n">12</span></div><div class="c sat"><span class="n">13</span></div><div class="c sun"><span class="n">14</span></div><div class="c"><span class="n">15</span></div><div class="c"><span class="n">16</span></div><div class="c"><span class="n">17</span></div><div class="c"><span class="n">18</span></div><div class="c"><span class="n">19</span></div><div class="c sat"><span class="n">20</span></div><div class="c sun"><span class="n">21</span></div><div class="c"><span class="n">22</span></div><div class="c"><span class="n">23</span></div><div class="c"><span class="n">24</span></div><div class="c"><span class="n">25</span></div><div class="c"><span class="n">26</span></div><div class="c sat"><span class="n">27</span></div><div class="c sun"><span class="n">28</span></div><div class="c"><span class="n">29</span></div><div class="c"><span class="n">30</span></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div></div>
+
+  <div class="foot">
+    <img class="fmark" src="../../deardoran-logo/monogram-cocoa.png" alt="">
+    <span>DEAR DORAN</span>
+    <span class="mid">우리 가족 생일 달력</span>
+    <span>2027 &nbsp;·&nbsp; 11 / 12</span>
+  </div>
+</section><section class="page page-month rows-5">
+  <div class="brand">
+    <img src="../../deardoran-logo/monogram-cocoa.png" alt="DD">
+    <span class="word">Dear Doran</span><span class="kr">디어도란</span>
+    <span class="right">FAMILY BIRTHDAY CALENDAR &nbsp;·&nbsp; MMXXVII</span>
+  </div>
+
+  <div class="mast">
+    <div class="num-block">
+      <span class="yr">2027</span>
+      <span class="num">12</span>
+    </div>
+    <div class="meta">
+      <span class="eng">DECEMBER</span>
+      <span class="kr">열두 번째 달 · 세 번의 생일, 한 해의 끝</span>
+    </div>
+    <div class="mlist"><span class="ml-h">이 달의 생일</span><span class="ml-i"><span class="d">12.05</span>이로운</span><span class="ml-i"><span class="d">12.10</span>박상훈</span><span class="ml-i"><span class="d">12.18</span>이은별</span></div>
+  </div>
+
+  <div class="dow">
+    <span class="s">일</span><span class="">월</span><span class="">화</span><span class="">수</span><span class="">목</span><span class="">금</span><span class="a">토</span>
+  </div>
+
+  <div class="grid"><div class="c blank"></div><div class="c blank"></div><div class="c blank"></div><div class="c"><span class="n">1</span></div><div class="c"><span class="n">2</span></div><div class="c"><span class="n">3</span></div><div class="c sat"><span class="n">4</span></div><div class="c sun bd"><span class="n">5</span><span class="mini">12.05</span><div class="person"><div class="fw"><img class="face" src="../faces/로운.png" alt=""></div><span class="nm">이로운</span><span class="hb">HAPPY BIRTHDAY</span></div></div><div class="c"><span class="n">6</span></div><div class="c"><span class="n">7</span></div><div class="c"><span class="n">8</span></div><div class="c"><span class="n">9</span></div><div class="c bd"><span class="n">10</span><span class="mini">12.10</span><div class="person"><div class="fw"><img class="face" src="../faces/박상훈.png" alt=""></div><span class="nm">박상훈</span><span class="hb">HAPPY BIRTHDAY</span></div></div><div class="c sat"><span class="n">11</span></div><div class="c sun"><span class="n">12</span></div><div class="c"><span class="n">13</span></div><div class="c"><span class="n">14</span></div><div class="c"><span class="n">15</span></div><div class="c"><span class="n">16</span></div><div class="c"><span class="n">17</span></div><div class="c sat bd"><span class="n">18</span><span class="mini">12.18</span><div class="person"><div class="fw"><img class="face" src="../faces/이은별.png" alt=""></div><span class="nm">이은별</span><span class="hb">HAPPY BIRTHDAY</span></div></div><div class="c sun"><span class="n">19</span></div><div class="c"><span class="n">20</span></div><div class="c"><span class="n">21</span></div><div class="c"><span class="n">22</span></div><div class="c"><span class="n">23</span></div><div class="c"><span class="n">24</span></div><div class="c sat hol"><span class="n">25</span><span class="hd">기독탄신일</span></div><div class="c sun"><span class="n">26</span></div><div class="c hol"><span class="n">27</span><span class="hd">대체공휴일</span></div><div class="c"><span class="n">28</span></div><div class="c"><span class="n">29</span></div><div class="c"><span class="n">30</span></div><div class="c"><span class="n">31</span></div><div class="c blank"></div></div>
+
+  <div class="foot">
+    <img class="fmark" src="../../deardoran-logo/monogram-cocoa.png" alt="">
+    <span>DEAR DORAN</span>
+    <span class="mid">우리 가족 생일 달력</span>
+    <span>2027 &nbsp;·&nbsp; 12 / 12</span>
+  </div>
+</section>
+</body></html>
