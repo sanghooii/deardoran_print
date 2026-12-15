@@ -484,7 +484,7 @@ function renderInfo() {
       <div class="field">
         <label for="in-group">모임 이름 ${counterHTML("group", state.group)}</label>
         <input type="text" id="in-group" data-key="group" maxlength="${LIMIT.group}" autocomplete="off" placeholder="${DEFAULT_GROUP}" value="${esc(state.group)}">
-        <div class="hint">예) 우리 가족 · 햇살반 · 행복한 우리집. 표지와 매달 아래쪽에 들어가요.</div>
+        <div class="hint">예) 우리 가족 · 행복한 우리집. 표지와 매달 아래쪽에 들어가요.</div>
       </div>
       <div class="field">
         <label for="in-subtitle">큰 문구 ${counterHTML("subtitle", state.subtitle)}</label>

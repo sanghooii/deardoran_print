@@ -95,8 +95,7 @@ def main():
         pg.click('#to-people')
         assert pg.locator('.err.show').count() == 1
         pg.click('[data-start="2027-03"]')
-        pg.fill('#in-group', '햇살반')
-        pg.fill('#in-line', '함께 자라는 우리, 고마운 하루하루')
+        # 표지 문구는 비워 둔다 → 기본 문구('우리 가족' …)가 들어가는지 확인
         pg.screenshot(path=os.path.join(OUT, '1_달력정보.png'), full_page=True)
         pg.click('#to-people')
 
@@ -150,7 +149,7 @@ def main():
     print('주문번호', order_no, '· 요청', [q['mode'] for q in posts])
     assert [q['mode'] for q in posts] == ['init'] + ['photo'] * 6, posts
     j = json.load(open(os.path.join(folder['path'], '달력주문.json'), encoding='utf-8'))
-    assert j['start'] == '2027-03' and j['group'] == '햇살반' and j['consent'] is True
+    assert j['start'] == '2027-03' and j['group'] is None and j['line'] is None and j['consent'] is True
     assert [ph['file'] for ph in j['people'][2]['photos']][0].endswith('_1.jpg')
 
     # 생성기로 인쇄 PDF

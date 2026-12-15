@@ -129,7 +129,7 @@ def test_synthetic(pngs=True):
     ppl.append((NAMES[18], 'lunar', 1, 1, 1))         # 설날 = 공휴일 칸과 겹침
     for i in range(19, 30):
         ppl.append((NAMES[i], 'solar', (i % 12) + 1, (i * 7) % 28 + 1, 1))
-    make_order(os.path.join(base, 'TEST-30명'), '2027-03', ppl, group='햇살반', line='함께 자라는 우리, 고마운 하루하루')
+    make_order(os.path.join(base, 'TEST-30명'), '2027-03', ppl, group='우리 가족')
     rep = run(os.path.join(base, 'TEST-30명'))
     print('A 30명:', rep['cover_layout'], '\n  문제:', rep['issues'] or '없음')
     for w in rep['warnings']:
