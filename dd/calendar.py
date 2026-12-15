@@ -19,12 +19,14 @@
   "line": null,                             # 표지 아래 문구 (없으면 '한 사람 한 사람, 잊지 않고 싶은 날')
   "consent": true,                          # 사진 속 분들의 동의 확인 체크
   "people": [
-    {"name": "박창수", "birth": {"cal": "lunar", "month": 3, "day": 8},
-     "photos": [{"file": "01_박창수_1.jpg", "zoom": 1.0, "x": 0, "y": 0, "caption": ""}]}
+    {"name": "한봄", "birth": {"cal": "lunar", "month": 3, "day": 8},
+     "photos": [{"file": "01_한봄_1.jpg", "zoom": 1.0, "x": 0, "y": 0}]}
   ]
 }
   - 생일은 필수. 사람은 최대 30명, 표지 사진은 모두 합쳐 최대 30장.
-  - 월 칸에는 사람마다 첫 사진(대표 사진) 1장만 쓴다. 표지에는 모든 사진이 나온다.
+  - 월 칸에는 사람마다 첫 사진(대표 사진) 1장만 쓴다. 표지에는 모든 사진이 이름·날짜와 함께 나온다
+    (사진 설명 칸은 두지 않는다 — 2026-12-15 결정. caption 은 회귀 시험용으로만 남김).
+  - 편집기(editor/calendar.html)가 order/product/editor/submittedAt, 사진 origW·printW 등도 함께 적는다 (읽지 않음).
   - 사진 맞춤(zoom, x, y)은 편집기와 같은 식: 정사각 틀 S 에 대해 base=max(S/w,S/h), scale=base·zoom,
     사진 중심 = 틀 중심 + (x·S, y·S).
 """
@@ -104,7 +106,7 @@ class Spec:
     subtitle: str = None
     line: str = None
     cover_year: str = 'auto'   # 'auto' | 'start' | 'range'
-    allow_no_birthday: bool = False   # 회귀 시험(피클 샘플 정상준) 전용
+    allow_no_birthday: bool = False   # 회귀 시험(피클 확정본의 생일 없는 1명) 전용
     cover_items: list = None   # [(Person, Photo)] 표지 순서를 따로 정할 때. 없으면 사람 순서대로 모든 사진
 
 
@@ -236,7 +238,7 @@ def load_order(folder, work):
                                   float(ph.get('y', 0)))
             fp = os.path.join(work, f'{i:02d}_{k}.png')
             im.save(fp)
-            photos.append(Photo(fp, (ph.get('caption') or '').strip()[:12], dpi))
+            photos.append(Photo(fp, '', dpi))
         if not photos:
             raise CalendarError(f'{name}: 사진 없음')
         n_photo += len(photos)

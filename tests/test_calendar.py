@@ -2,7 +2,7 @@
 """달력 생성기 점검.
 
 1) 회귀: 피클 확정본(2027 가족 10컷판)을 새 생성기로 다시 만들어 원본 PDF와 픽셀 비교.
-   준비물(저장소 밖, 개인정보라 커밋 안 함): REF_DIR 아래 faces10/*.png 와 ref_cal.pdf.
+   준비물(저장소 밖, 개인정보라 커밋 안 함): 기준 폴더의 family10.json, faces10/*.png, ref_cal.pdf.
    없으면 건너뛴다.
 2) 합성 주문: 30명·같은 날 생일·음력 30일·윤년 2/29·두 해에 걸친 시작월 → 점검 문제 0 이어야 함.
 
@@ -27,22 +27,23 @@ TMP = os.path.join(OUT, '_test_calendar')
 
 
 # ---------------------------------------------------------------- 1) 회귀
-def family10_spec(faces):
-    P = C.Person
-    ph = lambda f, cap='': C.Photo(os.path.join(faces, f + '.png'), cap)  # noqa: E731
-    jung = P('정상준', None, 0, 0, [ph('01_정상준')])
-    chang = P('박창수', 'lunar', 3, 8, [ph('02_박창수')])
-    yeo = P('박여빈', 'solar', 4, 29, [ph('03_박여빈')])
-    soon = P('최순화', 'solar', 3, 15, [ph('04_최순화')])
-    sang = P('박상훈', 'solar', 12, 10, [ph('05_박상훈')])
-    eun = P('이은별', 'solar', 12, 18, [ph('06_이은별')])
-    ihan = P('박이한', 'solar', 10, 1, [ph('09_박이한·꼬물이', '꼬물이'), ph('07_박이한·웃는얼굴', '웃는 얼굴'),
-                                         ph('08_박이한·머그컵', '머그컵'), ph('10_박이한·한복돌사진', '한복 돌사진')])
-    cover = [(chang, chang.photos[0]), (soon, soon.photos[0]), (sang, sang.photos[0]), (eun, eun.photos[0]),
-             (ihan, ihan.photos[1]), (jung, jung.photos[0]), (yeo, yeo.photos[0]), (ihan, ihan.photos[2]),
-             (ihan, ihan.photos[0]), (ihan, ihan.photos[3])]
-    return C.Spec(order='REGRESSION-family10', start=(2027, 1),
-                  people=[chang, yeo, soon, ihan, sang, eun, jung], allow_no_birthday=True, cover_items=cover)
+def family10_spec(ref):
+    """기준 폴더의 family10.json 으로 피클 확정본과 같은 입력을 만든다.
+    (실제 가족 이름·생일이라 저장소에 두지 않는다 — 기준 폴더에만 있다.)
+    family10.json = {"people": [{"key", "name", "cal"(solar|lunar|null), "month", "day",
+                                 "photos": [[얼굴 파일 이름, 설명], ...]}],
+                     "order": [사람 순서], "cover": [[key, 사진 번호], ...], "expect": {이름: 날짜}}"""
+    with open(os.path.join(ref, 'family10.json'), encoding='utf-8') as f:
+        j = json.load(f)
+    faces = os.path.join(ref, 'faces10')
+    by = {}
+    for q in j['people']:
+        photos = [C.Photo(os.path.join(faces, fn + '.png'), cap or '') for fn, cap in q['photos']]
+        by[q['key']] = C.Person(q['name'], q['cal'], q['month'], q['day'], photos)
+    cover = [(by[k], by[k].photos[i]) for k, i in j['cover']]
+    spec = C.Spec(order='REGRESSION-family10', start=(2027, 1), people=[by[k] for k in j['order']],
+                  allow_no_birthday=True, cover_items=cover)
+    return spec, j['expect']
 
 
 def page_diff(a_pdf, b_pdf, dpi=60):
@@ -60,15 +61,15 @@ def page_diff(a_pdf, b_pdf, dpi=60):
 
 
 def test_regression(ref):
-    faces, ref_pdf = os.path.join(ref, 'faces10'), os.path.join(ref, 'ref_cal.pdf')
-    if not (os.path.isdir(faces) and os.path.exists(ref_pdf)):
+    ref_pdf = os.path.join(ref, 'ref_cal.pdf')
+    if not (os.path.exists(os.path.join(ref, 'family10.json')) and os.path.exists(ref_pdf)):
         print('회귀: 기준 자료 없음 → 건너뜀')
         return
-    rep, pdf = C.build(family10_spec(faces), os.path.join(TMP, 'family10'), render_pngs=False)
+    spec, expect = family10_spec(ref)
+    rep, pdf = C.build(spec, os.path.join(TMP, 'family10'), render_pngs=False)
     assert not rep['issues'], rep['issues']
     got = {b['name']: b['date'] for b in rep['birthdays']}
-    assert got == {'최순화': '2027-03-15', '박창수': '2027-04-14', '박여빈': '2027-04-29', '박이한': '2027-10-01',
-                   '박상훈': '2027-12-10', '이은별': '2027-12-18'}, got
+    assert got == expect, got
     d = page_diff(pdf, ref_pdf)
     print('회귀: 피클 확정본 대비 페이지별 차이(%)', [round(x, 2) for x in d])
     assert max(d) < 1.0, d
@@ -98,7 +99,7 @@ def make_order(folder, start, people, **kw):
         for k in range(1, nphoto + 1):
             fn = f'{i:02d}_{name}_{k}.jpg'
             synth_photo(os.path.join(folder, fn), i * 10 + k)
-            photos.append({'file': fn, 'zoom': 1.2, 'x': 0, 'y': 0.05, 'caption': '돌잔치' if k == 2 else ''})
+            photos.append({'file': fn, 'zoom': 1.2, 'x': 0, 'y': 0.05})
         pj.append({'name': name, 'birth': {'cal': cal, 'month': m, 'day': d}, 'photos': photos})
     j = {'order': os.path.basename(folder), 'start': start, 'consent': True, 'people': pj}
     j.update(kw)
@@ -138,8 +139,8 @@ def test_synthetic(pngs=True):
     assert len(rep['months']) == 12 and rep['months'][0] == '2027-03' and rep['months'][-1] == '2028-02'
 
     # B. 가족 6명 + 사진 여러 장(표지 12장), 1월 시작
-    ppl = [('박할아버지', 'lunar', 3, 8, 3), ('최순화', 'solar', 3, 15, 2), ('박여빈', 'solar', 4, 29, 2),
-           ('박상훈', 'solar', 12, 10, 1), ('이은별', 'solar', 12, 18, 1), ('박이한', 'solar', 10, 1, 3)]
+    ppl = [('한봄', 'lunar', 3, 8, 3), ('윤여름', 'solar', 3, 15, 2), ('한가을', 'solar', 4, 29, 2),
+           ('서겨울', 'solar', 12, 10, 1), ('한새벽', 'solar', 12, 18, 1), ('한노을', 'solar', 10, 1, 3)]
     make_order(os.path.join(base, 'TEST-가족6'), '2027-01', ppl)
     rep = run(os.path.join(base, 'TEST-가족6'))
     print('B 가족 6명:', rep['cover_layout'], '문제:', rep['issues'] or '없음')

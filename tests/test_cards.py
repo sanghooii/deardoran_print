@@ -31,7 +31,7 @@ def main():
             print('ok', no, kind, s['경고'])
         # 주문정보 오류는 멈춰야 한다
         bad = os.path.join(tmp, 'DD-000000-0002')
-        os.remove(os.path.join(bad, '01_박이한.jpg'))
+        os.remove(os.path.join(bad, '01_한새벽.jpg'))
         try:
             cards.build(bad, os.path.join(tmp, 'out'))
             raise AssertionError('사진 없는 주문이 통과됨')
