@@ -44,3 +44,9 @@
 
 ## 양식 변경
 - 확정 양식을 바꿔야 하면 기존 값을 덮어쓰지 말고, 변경 이유와 날짜를 남긴 뒤 커밋으로 관리한다.
+
+## 사용법
+- 카드: `python3 -m dd.cards orders/DD-…` → `out/DD-…/` (인쇄용 PDF, 검수 이미지, 검수 JSON).
+  절차 전체는 `.claude/skills/deardoran-cards/SKILL.md`.
+- 점검: `python3 tests/test_cards.py` (합성 사진으로 3유형·예외 상황 확인 + 편집기 좌표 selftest).
+- 필요한 패키지: `pip install -r requirements.txt` (+ 달력 렌더는 Chromium).
