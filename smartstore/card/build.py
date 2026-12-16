@@ -21,6 +21,9 @@ OUT_HTML = Path(__file__).resolve().parent / 'card-detail.html'
 OUT_PREVIEW = Path(__file__).resolve().parent / '_preview.html'
 BASE_URL = 'https://deardoran-editor.pages.dev/detail/'
 VERSION = 'v1'
+# 섹션 제목 이미지 크기: PC 에서 원본 대비 배율, 휴대폰은 그만큼 같은 비율로 줄어든다 (원본 이미지는 휴대폰에서 0.23배).
+TITLE_SCALE = 1.0
+TITLE_MOBILE_BOOST = 1.6  # 휴대폰에서 원본 이미지보다 이만큼 크게 (본문 글자와 균형)
 
 C = dict(bg='#FAF5EC', box='#F2E9DA', ink='#3D2C25', body='#685044', label='#94785F',
          accent='#8A5C3C', num='#B4987F', rule='#DCCCB6')
@@ -96,7 +99,11 @@ def label(no, name):
 
 
 def section_head(info, base, no, name, title_img, alt):
-    return label(no, name) + img(info, title_img, alt, base, mb=22)
+    fn, natural, srcw, _ = info[title_img]
+    maxw = round(natural * TITLE_SCALE)
+    pct = min(100, round(srcw / 1720 / 0.88 * 100 * TITLE_MOBILE_BOOST * TITLE_SCALE, 1))
+    return label(no, name) + (f'<img src="{base}{fn}" alt="{alt}" style="display:block;width:{pct}%;'
+                              f'max-width:{maxw}px;height:auto;margin:0 0 22px;border:0;">')
 
 
 def row(cells, wrap=True, extra=''):
