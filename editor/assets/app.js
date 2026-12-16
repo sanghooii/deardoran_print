@@ -411,6 +411,10 @@ function layoutPhoto(box) {
   img.style.height = `${p.imgH * scale}px`;
   img.style.transform = `translate(calc(-50% + ${p.x * r.width}px), calc(-50% + ${p.y * r.height}px))`;
 }
+/* 지금 고치는 사람의 사진이 화면에 여러 장(같은 사진 찾기의 같은 카드 2장 등) 있으면 모두 함께 맞춥니다. */
+function layoutCurrentPhotos() {
+  document.querySelectorAll(`.face-photo[data-index="${current}"]`).forEach(layoutPhoto);
+}
 function layoutAllPhotos() {
   document.querySelectorAll(".face-photo").forEach(layoutPhoto);
 }
@@ -979,16 +983,14 @@ function bindStep1() {
   const zoom = document.getElementById("zoom");
   if (zoom) zoom.addEventListener("input", (e) => {
     updatePerson(current, { zoom: parseInt(e.target.value, 10) / 100 });
-    const box = document.querySelector(".face-photo");
-    if (box) layoutPhoto(box);
+    layoutCurrentPhotos();
   });
   const resetBtn = document.getElementById("reset-crop");
   if (resetBtn) resetBtn.addEventListener("click", () => {
     updatePerson(current, { zoom: 1, x: 0, y: 0 });
     const z = document.getElementById("zoom");
     if (z) z.value = "100";
-    const box = document.querySelector(".face-photo");
-    if (box) layoutPhoto(box);
+    layoutCurrentPhotos();
   });
 
   // Drag to position the face (pointer events, ratio offsets — same math as preview).
@@ -997,13 +999,16 @@ function bindStep1() {
     let drag = null;
     box.addEventListener("pointerdown", (e) => {
       const r = box.getBoundingClientRect();
-      drag = { startX: e.clientX, startY: e.clientY, ox: person.x, oy: person.y, bw: r.width || 1, bh: r.height || 1 };
+      /* people[current] 는 updatePerson 때마다 새 객체로 바뀌므로, 바인딩 때 잡아 둔 person 이 아니라
+         지금 값에서 시작해야 두 번째 드래그부터 사진이 처음 위치로 튀지 않습니다. */
+      const now = people[current];
+      drag = { startX: e.clientX, startY: e.clientY, ox: now.x || 0, oy: now.y || 0, bw: r.width || 1, bh: r.height || 1 };
       box.setPointerCapture(e.pointerId);
     });
     box.addEventListener("pointermove", (e) => {
       if (!drag) return;
       updatePerson(current, { x: drag.ox + (e.clientX - drag.startX) / drag.bw, y: drag.oy + (e.clientY - drag.startY) / drag.bh });
-      layoutPhoto(box);
+      layoutCurrentPhotos();
     });
     const end = () => { drag = null; };
     box.addEventListener("pointerup", end);
