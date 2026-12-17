@@ -455,6 +455,41 @@ function refreshIfCurrent(idx) {
   layoutCurrentPhotos();
 }
 
+/* ---------- 사진 한꺼번에 올리기 (assets/bulk.js) ---------- */
+function openBulk(files) {
+  window.DDBulk.open({
+    files,
+    single: true,
+    blurLimit: BLUR_LIMIT,
+    toast,
+    load: (file) => new Promise((resolve, reject) => loadPhoto(file, resolve, (msg) => reject(new Error(msg)))),
+    targets: () => people.map((p, i) => {
+      const who = (deckType === "rel" ? p.rel || p.name : p.name || p.rel).trim();
+      return { id: i, label: `${i + 1}. ${who || `${i + 1}번 가족`}`, short: String(i + 1), has: !!p.img };
+    }),
+    existing: (i) => {
+      const p = people[i];
+      return { img: p.img, imgW: p.imgW, imgH: p.imgH, printW: p.printW, originalW: p.originalW,
+               face: p.faces && p.faceIdx >= 0 ? p.faces[p.faceIdx] : null, sharp: p.sharp };
+    },
+    canAssign: () => "",
+    apply: (list) => {
+      list.forEach(({ photo, faces, faceIdx, sharp, target }) => {
+        releasePreview(people[target]);
+        let patch = { ...photo, zoom: 1, x: 0, y: 0, faces: faces || null, faceIdx: -1, sharp,
+                      faceState: faces == null ? "off" : faceIdx >= 0 ? "found" : "none" };
+        if (faceIdx >= 0) patch = { ...patch, ...fitPatch({ ...people[target], ...patch }, faceIdx) };
+        updatePerson(target, patch);
+        savePhotoToDraft(target);
+      });
+      current = Math.min(...list.map((x) => x.target));
+      render();
+      const none = list.filter((x) => x.faceIdx < 0).length;
+      toast(`${list.length}명에게 사진을 넣었어요.${none ? ` 얼굴을 못 찾은 ${none}장은 드래그해 맞춰 주세요.` : " 가족 정보를 적어 주세요."}`);
+    },
+  });
+}
+
 function cardDpi(p) {
   return window.DDFace ? window.DDFace.framePx(p, CARD_FRAME_ASPECT) / CARD_FRAME_INCH : 0;
 }
@@ -623,6 +658,12 @@ function render() {
         </div>
       </div>
       <div class="progress-line"><h2>가족 구성원 10명</h2><span class="count">${filled} / 10명 입력 완료</span></div>
+      <div class="bulk-box">
+        <h3>사진 한꺼번에 올리기</h3>
+        <p>가족 사진 여러 장(단체사진도 괜찮아요)을 한 번에 올리면 얼굴을 찾아 모아 드려요. 얼굴을 눌러 몇 번 가족인지 고르면 카드에 맞춰 들어가요.</p>
+        <label class="btn small primary" for="bulk-input">사진 여러 장 고르기</label>
+        <input class="hidden-file" type="file" id="bulk-input" accept="image/*" multiple aria-label="사진 여러 장 올리기">
+      </div>
       <div class="example-row">
         <button class="btn small ghost" type="button" id="fill-sample">예시로 채워보기</button>
         <button class="btn small ghost" type="button" id="clear-all" ${anyInput() ? "" : "disabled"}>모두 비우기</button>
@@ -1018,6 +1059,15 @@ function bindStep1() {
     document.querySelectorAll("[data-tag]").forEach((x) => x.classList.toggle("on", x.dataset.tag === next));
     syncInfoPreview();
   }));
+
+  const bulkInput = document.getElementById("bulk-input");
+  if (bulkInput) bulkInput.addEventListener("change", () => {
+    const files = Array.from(bulkInput.files || []);
+    bulkInput.value = "";
+    if (!files.length || !window.DDBulk) return;
+    if (loadingPhoto) { toast("사진을 정리하고 있어요. 잠시만 기다려 주세요."); return; }
+    openBulk(files);
+  });
 
   const fileInput = document.getElementById("file-input");
   fileInput.addEventListener("change", () => {

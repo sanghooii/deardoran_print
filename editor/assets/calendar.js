@@ -566,6 +566,55 @@ async function autoFitPhoto(ph) {
   if (r.ok && r.pick >= 0) fitPatch(ph, r.pick);
   return ph.faceState;
 }
+/* ---------- 사진 한꺼번에 올리기 (assets/bulk.js) ---------- */
+function openBulk(files) {
+  window.DDBulk.open({
+    files,
+    single: false,
+    blurLimit: BLUR_LIMIT,
+    toast,
+    load: (file) => loadPhoto(file),
+    targets: () => state.people.map((p, i) => {
+      const nm = clean(p.name);
+      return { id: i, label: `${i + 1}. ${nm || "이름 없음"}${p.photos.length ? ` (사진 ${p.photos.length})` : ""}`, short: nm || `${i + 1}번`, has: p.photos.length > 0 };
+    }),
+    newTarget: (k) => ({ id: `new${k}`, label: `${state.people.length + k}. 새 사람`, short: `${state.people.length + k}번`, has: false }),
+    canNew: (made) => (state.people.length + made >= MAX_PEOPLE ? `최대 ${MAX_PEOPLE}명까지 넣을 수 있어요.` : ""),
+    canAssign: (n) => (photoCount() + n > MAX_PHOTOS ? `표지 사진은 모두 합쳐 ${MAX_PHOTOS}장까지예요 (지금 ${photoCount()}장).` : ""),
+    apply: (list, made) => {
+      const before = state.people.map((p) => p.photos.length);
+      const idxOf = {};
+      made.forEach((t) => {   // 실제로 얼굴이 들어간 새 사람만, 만든 순서대로 추가
+        if (list.some((x) => x.target === t.id)) { state.people.push(newPerson()); idxOf[t.id] = state.people.length - 1; }
+      });
+      list.forEach(({ photo, faces, faceIdx, sharp, q, target }) => {
+        const idx = typeof target === "number" ? target : idxOf[target];
+        const person = state.people[idx];
+        if (!person) return;
+        const ph = { pid: `f${Date.now().toString(36)}${(uidSeq++).toString(36)}`, ...photo, zoom: 1, x: 0, y: 0,
+                     faces: faces || null, faceIdx: -1, sharp, q, faceState: faces == null ? "off" : faceIdx >= 0 ? "found" : "none" };
+        if (faceIdx >= 0) fitPatch(ph, faceIdx);
+        person.photos.push(ph);
+        savePhotoToDraft(ph);
+      });
+      // 사진이 없던 사람: 가장 크고 선명한 얼굴을 대표(생일 칸 사진)로 먼저 골라 둠
+      state.people.forEach((p, i) => {
+        if ((before[i] || 0) > 0 || p.photos.length < 2) return;
+        let best = 0;
+        p.photos.forEach((ph, k) => { if ((ph.q || 0) > (p.photos[best].q || 0)) best = k; });
+        if (best > 0) p.photos.unshift(p.photos.splice(best, 1)[0]);
+      });
+      const touched = state.people.map((p, i) => (p.photos.length > (before[i] || 0) ? i : -1)).filter((i) => i >= 0);
+      current = touched.length ? touched[0] : current;
+      curPhoto = 0;
+      scheduleDraftSave();
+      render();
+      const none = list.filter((x) => x.faceIdx < 0).length;
+      toast(`${touched.length}명에게 사진 ${list.length}장을 넣었어요.${none ? ` 얼굴을 못 찾은 ${none}장은 드래그해 맞춰 주세요.` : " 이름·생일을 적어 주세요."}`);
+    },
+  });
+}
+
 function photoDpi(ph) {
   return window.DDFace ? window.DDFace.framePx(ph, 1) / FACE_INCH : 0;
 }
@@ -608,6 +657,12 @@ function renderPeople() {
   app.innerHTML = `
   <section aria-label="사람과 사진">
     <div class="progress-line"><h2>${esc(groupName())} · ${state.people.length}명</h2><span class="count">표지 사진 <b class="${nPhotos >= MAX_PHOTOS ? "full" : ""}">${nPhotos}</b> / ${MAX_PHOTOS}장</span></div>
+    <div class="bulk-box">
+      <h3>사진 한꺼번에 올리기</h3>
+      <p>가족 사진 여러 장(단체사진도 괜찮아요)을 한 번에 올리면 얼굴을 찾아 모아 드려요. 얼굴을 눌러 사람을 고르면 그 사람의 사진으로 들어가요. 한 사람에게 여러 얼굴을 넣어도 돼요.</p>
+      <label class="btn small primary" for="bulk-input">사진 여러 장 고르기</label>
+      <input class="hidden-file" type="file" id="bulk-input" accept="image/*" multiple aria-label="사진 여러 장 올리기">
+    </div>
     <div class="example-row">
       <button class="btn small ghost" type="button" id="fill-sample">예시로 채워보기</button>
       <button class="btn small ghost" type="button" id="clear-all">모두 비우기</button>
@@ -774,6 +829,16 @@ function bindPeople() {
     p.photos.unshift(ph); curPhoto = 0; render();
     toast("대표 사진으로 바꿨어요. 생일 날짜 칸에 이 사진이 들어가요.");
   }));
+
+  const bulkInput = document.getElementById("bulk-input");
+  if (bulkInput) bulkInput.addEventListener("change", () => {
+    const files = Array.from(bulkInput.files || []);
+    bulkInput.value = "";
+    if (!files.length || !window.DDBulk) return;
+    if (loadingPhoto) { toast("사진을 정리하고 있어요. 잠시만 기다려 주세요."); return; }
+    if (photoCount() >= MAX_PHOTOS) { toast(`표지 사진은 모두 합쳐 ${MAX_PHOTOS}장까지예요.`); return; }
+    openBulk(files);
+  });
 
   const fileInput = document.getElementById("file-input");
   fileInput.addEventListener("change", async () => {
