@@ -542,6 +542,60 @@ function birthMsg(p) {
   return { cls: notes.length ? "note" : "ok", text: `달력에는 ${shown} 칸에 들어가요.${p.cal === "음" ? " (음력 → 양력 환산)" : ""}${notes.length ? " " + notes.join(" · ") : ""}` };
 }
 
+/* ---------- 얼굴 자동 맞춤 (assets/facefit.js) ---------- */
+const FACE_INCH = 39.4 / 25.4;               // 표지 얼굴 최대 지름 — dd/calendar.py 와 같은 기준
+const DPI_WARN = 200, DPI_BAD = 150;
+const DPI_AUTO_MIN = 160;                     // 자동 확대는 여기서 멈춤 (150 경계에 딱 걸리지 않게 여유)
+const BLUR_LIMIT = 80;                        // 흔들림 안내 (인쇄용 파일, 긴 변 800px 라플라시안 분산). 시험 사진 4장 기준 잠정값: 흔들린 사진 54, 어두운 실내 111
+
+function fitPatch(ph, k) {
+  const r = window.DDFace.fit(ph.faces[k], ph.faces.filter((_, i) => i !== k), {
+    imgW: ph.imgW, imgH: ph.imgH, aspect: 1, faceFrac: 0.5, maxFrac: 0.75, centerY: 0.47,
+    minFramePx: DPI_AUTO_MIN * FACE_INCH, pxScale: (ph.printW || ph.originalW || ph.imgW) / ph.imgW,
+  });
+  ph.zoom = r.zoom; ph.x = r.x; ph.y = r.y; ph.faceIdx = k;
+}
+/* 결과: "found" | "none" | "off" */
+async function autoFitPhoto(ph) {
+  if (!window.DDFace) { ph.faceState = "off"; return "off"; }
+  let r = await window.DDFace.detect(ph.file || ph.img, ph.imgW);
+  if (r.err === "image" && ph.file) r = await window.DDFace.detect(ph.img, ph.imgW);
+  ph.sharp = r.sharp;
+  ph.faces = r.ok ? r.faces : null;
+  ph.faceState = !r.ok ? "off" : r.faces.length ? "found" : "none";
+  if (r.ok && r.pick >= 0) fitPatch(ph, r.pick);
+  return ph.faceState;
+}
+function photoDpi(ph) {
+  return window.DDFace ? window.DDFace.framePx(ph, 1) / FACE_INCH : 0;
+}
+function photoNotesHTML(ph) {
+  if (!ph) return "";
+  const out = [];
+  if (ph.faces && ph.faces.length > 1) {
+    out.push(`<div class="tool-row face-pick"><span class="zoom-label">이 사진에서 얼굴 ${ph.faces.length}개를 찾았어요</span>
+      <button class="btn small" type="button" id="next-face">다른 얼굴로 (${ph.faceIdx + 1}/${ph.faces.length})</button></div>`);
+  }
+  if (ph.faceState === "none") out.push('<div class="warn show" role="status">얼굴을 찾지 못했어요. 원 안에서 드래그해 얼굴을 가운데로 맞춰 주세요.</div>');
+  const dpi = photoDpi(ph);
+  if (dpi && dpi < DPI_BAD) out.push('<div class="warn show" role="alert">사진이 작아 표지에서 흐릿하게 나와요. 원본 사진이나 이 분이 크게 나온 사진을 올려 주세요.</div>');
+  else if (dpi && dpi < DPI_WARN) out.push('<div class="warn show" role="status">표지에서 조금 흐리게 나올 수 있어요. 확대를 줄이거나 원본 사진을 올려 주세요.</div>');
+  else if (ph.lowRes) out.push(`<div class="warn show" role="alert">사진 해상도가 낮아요 (${ph.originalW}×${ph.originalH}px). 표지에서 흐릿하게 나올 수 있으니 원본 사진을 올려 주세요.</div>`);
+  if (ph.sharp != null && ph.sharp < BLUR_LIMIT) out.push('<div class="warn show" role="status">사진이 흔들린 것 같아요. 더 선명한 사진이 있으면 바꿔 주세요.</div>');
+  return out.join("");
+}
+function refreshPhotoNotes(ph) {
+  const box = document.getElementById("photo-notes");
+  if (!box) return;
+  box.innerHTML = photoNotesHTML(ph);
+  const nb = document.getElementById("next-face");
+  if (nb && ph) nb.addEventListener("click", () => {
+    if (!ph.faces || ph.faces.length < 2) return;
+    fitPatch(ph, (ph.faceIdx + 1) % ph.faces.length);
+    render(); scheduleDraftSave();
+  });
+}
+
 function renderPeople() {
   if (current >= state.people.length) current = state.people.length - 1;
   const p = state.people[current];
@@ -579,14 +633,14 @@ function renderPeople() {
         </div>
         <input class="hidden-file" type="file" id="file-input" accept="image/*" multiple aria-label="사진 올리기">
         <div class="photo-tools">
-          <p class="help">원 안에서 드래그해 얼굴을 가운데로 맞추고, 아래 슬라이더로 크기를 조절하세요. <b>첫 번째 사진(대표)</b>이 생일 날짜 칸에 들어가고, 표지에는 모든 사진이 들어가요.</p>
+          <p class="help">사진을 올리면 얼굴을 찾아 원 안에 자동으로 맞춰 드려요. 마음에 들지 않으면 원 안에서 드래그하거나 아래 슬라이더로 크기를 조절하세요. <b>첫 번째 사진(대표)</b>이 생일 날짜 칸에 들어가고, 표지에는 모든 사진이 들어가요.</p>
           <div class="tool-row">
             <label class="zoom-label" for="zoom">확대</label>
-            <input type="range" id="zoom" min="100" max="300" step="1" value="${ph ? Math.round(ph.zoom * 100) : 100}" ${ph ? "" : "disabled"}>
+            <input type="range" id="zoom" min="100" max="800" step="1" value="${ph ? Math.round(ph.zoom * 100) : 100}" ${ph ? "" : "disabled"}>
             <button class="btn small ghost" type="button" id="reset-crop" ${ph ? "" : "disabled"}>처음 위치로</button>
             ${ph ? '<button class="btn small" type="button" id="remove-photo">이 사진 지우기</button>' : ""}
           </div>
-          ${ph && ph.lowRes ? `<div class="warn show" role="alert">사진 해상도가 낮아요 (${ph.originalW}×${ph.originalH}px). 표지에서 흐릿하게 나올 수 있으니 원본 사진을 올려 주세요.</div>` : ""}
+          <div id="photo-notes">${photoNotesHTML(ph)}</div>
         </div>
       </div>
       <div class="form-card">
@@ -733,12 +787,16 @@ function bindPeople() {
     if (files.length > room) toast(`표지 사진은 ${MAX_PHOTOS}장까지라 ${take.length}장만 올릴게요.`);
     loadingPhoto = true;
     const person = p;
+    let found = 0, missed = 0;
     for (let i = 0; i < take.length; i++) {
       toast(`사진을 인쇄용으로 정리하고 있어요… (${i + 1}/${take.length})`);
       try {
         const r = await loadPhoto(take[i]);
         const ph = { pid: `f${Date.now().toString(36)}${(uidSeq++).toString(36)}`, ...r, zoom: 1, x: 0, y: 0 };
         person.photos.push(ph);
+        toast(`얼굴을 찾고 있어요… (${i + 1}/${take.length})`);
+        const st = await autoFitPhoto(ph);
+        if (st === "found") found++; else if (st === "none") missed++;
         savePhotoToDraft(ph);
       } catch (e) { toast(e.message || DECODE_ERROR); await pause(1500); }
       await pause(120);
@@ -746,7 +804,10 @@ function bindPeople() {
     loadingPhoto = false;
     if (state.people[current] === person) curPhoto = person.photos.length - 1;
     render();
-    toast("사진이 올라갔어요. 원 안에서 드래그해 얼굴을 맞춰 주세요.");
+    if (missed && !found) toast("얼굴을 찾지 못했어요. 원 안에서 드래그해 얼굴을 맞춰 주세요.");
+    else if (missed) toast(`${found}장은 얼굴을 맞췄고, ${missed}장은 찾지 못했어요. 그 사진은 드래그해 맞춰 주세요.`);
+    else if (found) toast("얼굴을 찾아 맞췄어요. 필요하면 드래그·확대로 고쳐 주세요.");
+    else toast("사진이 올라갔어요. 원 안에서 드래그해 얼굴을 맞춰 주세요.");
   });
 
   const ph = p.photos[curPhoto];
@@ -756,8 +817,10 @@ function bindPeople() {
     ph.zoom = parseInt(zoom.value, 10) / 100;
     if (box) layoutCircle(box, ph);
     const t = document.querySelector(`.thumb.on [data-pid]`); if (t) layoutCircle(t, ph);
+    refreshPhotoNotes(ph);
     scheduleDraftSave();
   });
+  refreshPhotoNotes(ph);
   const reset = document.getElementById("reset-crop");
   if (reset && ph) reset.addEventListener("click", () => { ph.zoom = 1; ph.x = 0; ph.y = 0; render(); });
   const rm = document.getElementById("remove-photo");
@@ -782,6 +845,7 @@ function bindPeople() {
       if (!drag) return;
       drag = null;
       const t = document.querySelector(`.thumb.on [data-pid]`); if (t) layoutCircle(t, ph);
+      refreshPhotoNotes(ph);
       scheduleDraftSave();
     };
     box.addEventListener("pointerup", end);

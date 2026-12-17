@@ -414,6 +414,78 @@ function layoutPhoto(box) {
 /* 지금 고치는 사람의 사진이 화면에 여러 장(같은 사진 찾기의 같은 카드 2장 등) 있으면 모두 함께 맞춥니다. */
 function layoutCurrentPhotos() {
   document.querySelectorAll(`.face-photo[data-index="${current}"]`).forEach(layoutPhoto);
+  refreshPhotoNotes();
+}
+
+/* ---------- 얼굴 자동 맞춤 (assets/facefit.js) ---------- */
+const CARD_FRAME_ASPECT = 0.708 / 0.926;      // 아치 사진틀 가로/세로 (카드 폭 대비 70.8% × 92.6%)
+const CARD_FRAME_INCH = (0.708 * 54) / 25.4;  // 사진틀 가로 (인치) — 실효 dpi 계산용
+const DPI_WARN = 200, DPI_BAD = 150;
+const DPI_AUTO_MIN = 160;                     // 자동 확대는 여기서 멈춤 (150 경계에 딱 걸리지 않게 여유)          // dd/cards.py 와 같은 기준
+const BLUR_LIMIT = 80;                        // 흔들림 안내 (인쇄용 파일, 긴 변 800px 라플라시안 분산). 시험 사진 4장 기준 잠정값: 흔들린 사진 54, 어두운 실내 111
+
+function fitPatch(p, k) {
+  const f = p.faces[k];
+  const r = window.DDFace.fit(f, p.faces.filter((_, i) => i !== k), {
+    imgW: p.imgW, imgH: p.imgH, aspect: CARD_FRAME_ASPECT,
+    faceFrac: 0.42, maxFrac: 0.72, centerY: 0.42,
+    minFramePx: DPI_AUTO_MIN * CARD_FRAME_INCH, pxScale: (p.printW || p.originalW || p.imgW) / p.imgW,
+  });
+  return { zoom: r.zoom, x: r.x, y: r.y, faceIdx: k };
+}
+
+/* 사진을 올린 직후 한 번. 결과: "found" | "none" | "off"(얼굴 찾기를 못 씀) | "stale"(그새 사진이 바뀜) */
+async function autoFitPhoto(idx, src) {
+  if (!window.DDFace) { updatePerson(idx, { faceState: "off" }); refreshIfCurrent(idx); return "off"; }
+  const p0 = people[idx];
+  let r = await window.DDFace.detect(p0.file || src, p0.imgW);
+  if (r.err === "image" && p0.file) r = await window.DDFace.detect(src, p0.imgW);
+  const p = people[idx];
+  if (!p || p.img !== src) return "stale";
+  let patch = { faces: r.ok ? r.faces : null, sharp: r.sharp, faceState: !r.ok ? "off" : r.faces.length ? "found" : "none" };
+  if (r.ok && r.pick >= 0) patch = { ...patch, ...fitPatch({ ...p, faces: r.faces }, r.pick) };
+  updatePerson(idx, patch);
+  refreshIfCurrent(idx);
+  return patch.faceState;
+}
+function refreshIfCurrent(idx) {
+  if (idx !== current) return;
+  const z = document.getElementById("zoom");
+  if (z) z.value = String(Math.round((people[idx].zoom || 1) * 100));
+  layoutCurrentPhotos();
+}
+
+function cardDpi(p) {
+  return window.DDFace ? window.DDFace.framePx(p, CARD_FRAME_ASPECT) / CARD_FRAME_INCH : 0;
+}
+function photoNotesHTML(p) {
+  if (!p || !p.img) return "";
+  const out = [];
+  if (p.faceState === "finding") out.push('<div class="ok-note show">얼굴을 찾고 있어요…</div>');
+  if (p.faces && p.faces.length > 1) {
+    out.push(`<div class="tool-row face-pick"><span class="zoom-label">이 사진에서 얼굴 ${p.faces.length}개를 찾았어요</span>
+      <button class="btn small" type="button" id="next-face">다른 얼굴로 (${p.faceIdx + 1}/${p.faces.length})</button></div>`);
+  }
+  if (p.faceState === "none") out.push('<div class="warn show" role="status">얼굴을 찾지 못했어요. 카드 위에서 드래그해 얼굴을 가운데로 맞춰 주세요.</div>');
+  const dpi = cardDpi(p);
+  if (dpi && dpi < DPI_BAD) out.push('<div class="warn show" role="alert">사진이 작아 인쇄하면 흐릿하게 나와요. 원본 사진이나 이 분이 크게 나온 사진을 올려 주세요.</div>');
+  else if (dpi && dpi < DPI_WARN) out.push('<div class="warn show" role="status">조금 흐리게 나올 수 있어요. 확대를 줄이거나 원본 사진을 올려 주세요.</div>');
+  else if (p.lowRes) out.push(`<div class="warn show" role="alert">사진 해상도가 낮아요 (가로 ${p.originalW || p.imgW}px). 인쇄하면 흐릿하게 나올 수 있으니, 원본 사진을 올려 주세요.</div>`);
+  else out.push('<div class="ok-note show">인쇄하기에 충분한 해상도예요.</div>');
+  if (p.sharp != null && p.sharp < BLUR_LIMIT) out.push('<div class="warn show" role="status">사진이 흔들린 것 같아요. 더 선명한 사진이 있으면 바꿔 주세요.</div>');
+  return out.join("");
+}
+function refreshPhotoNotes() {
+  const box = document.getElementById("photo-notes");
+  if (!box) return;
+  box.innerHTML = photoNotesHTML(people[current]);
+  const nb = document.getElementById("next-face");
+  if (nb) nb.addEventListener("click", () => {
+    const p = people[current];
+    if (!p.faces || p.faces.length < 2) return;
+    updatePerson(current, fitPatch(p, (p.faceIdx + 1) % p.faces.length));
+    refreshIfCurrent(current);
+  });
 }
 function layoutAllPhotos() {
   document.querySelectorAll(".face-photo").forEach(layoutPhoto);
@@ -565,7 +637,7 @@ function render() {
           <div class="pair">${faceCardHTML(person, current, true)}${t.id === "match" ? infoCardHTML(person) : faceCardHTML(person, current, false)}</div>
           <div class="photo-tools">
             <h3>사진 맞추기</h3>
-            <p class="help">사진을 올린 뒤, 카드 위에서 드래그해 얼굴 위치를 맞추고 아래 슬라이더로 크기를 조절하세요. 얼굴이 창 가운데 오면 좋아요.</p>
+            <p class="help">사진을 올리면 얼굴을 찾아 자동으로 맞춰 드려요. 마음에 들지 않으면 카드 위에서 드래그하거나 아래 슬라이더로 크기를 조절하세요.</p>
             <div class="tool-row">
               <label class="btn primary" for="file-input">사진 올리기</label>
               ${person.img ? `<button class="btn small" type="button" id="remove-photo">사진 지우기</button>` : ""}
@@ -573,11 +645,10 @@ function render() {
             </div>
             <div class="tool-row">
               <label class="zoom-label" for="zoom">확대</label>
-              <input type="range" id="zoom" min="100" max="300" step="1" value="${Math.round(person.zoom * 100)}" ${person.img ? "" : "disabled"}>
+              <input type="range" id="zoom" min="100" max="800" step="1" value="${Math.round(person.zoom * 100)}" ${person.img ? "" : "disabled"}>
               <button class="btn small ghost" type="button" id="reset-crop" ${person.img ? "" : "disabled"}>처음 위치로</button>
             </div>
-            ${person.img && person.lowRes ? `<div class="warn show" role="alert">사진 해상도가 낮아요 (가로 ${person.originalW || person.imgW}px). 인쇄하면 흐릿하게 나올 수 있으니, 원본 사진을 올려 주세요.</div>` : ""}
-            ${person.img && !person.lowRes ? `<div class="ok-note show">인쇄하기에 충분한 해상도예요 (가로 ${person.originalW || person.imgW}px).</div>` : ""}
+            <div id="photo-notes">${photoNotesHTML(person)}</div>
           </div>
         </div>
         <div class="form-card">
@@ -962,10 +1033,15 @@ function bindStep1() {
       (result) => {
         loadingPhoto = false;
         releasePreview(people[idx]);
-        updatePerson(idx, { ...result, zoom: 1, x: 0, y: 0 });
+        updatePerson(idx, { ...result, zoom: 1, x: 0, y: 0, faces: null, faceIdx: -1, sharp: null, faceState: "finding" });
         render();
         savePhotoToDraft(idx);
-        toast("사진이 올라갔어요. 드래그해서 얼굴을 맞춰 주세요.");
+        toast("얼굴을 찾고 있어요…");
+        autoFitPhoto(idx, result.img).then((st) => {
+          if (st === "found") toast("얼굴을 찾아 맞췄어요. 필요하면 드래그·확대로 고쳐 주세요.");
+          else if (st === "none") toast("얼굴을 찾지 못했어요. 드래그해서 얼굴을 맞춰 주세요.");
+          else if (st === "off") toast("사진이 올라갔어요. 드래그해서 얼굴을 맞춰 주세요.");
+        });
       },
       (msg) => {
         loadingPhoto = false;
@@ -976,7 +1052,7 @@ function bindStep1() {
   const removeBtn = document.getElementById("remove-photo");
   if (removeBtn) removeBtn.addEventListener("click", () => {
     releasePreview(people[current]);
-    updatePerson(current, { img: null, imgW: 0, imgH: 0, file: null, mimeType: "image/jpeg", originalW: 0, originalH: 0, printW: 0, printH: 0, reencoded: false, zoom: 1, x: 0, y: 0, lowRes: false });
+    updatePerson(current, { img: null, imgW: 0, imgH: 0, file: null, mimeType: "image/jpeg", originalW: 0, originalH: 0, printW: 0, printH: 0, reencoded: false, zoom: 1, x: 0, y: 0, lowRes: false, faces: null, faceIdx: -1, sharp: null, faceState: "" });
     deletePhotoFromDraft(current);
     render();
   });
@@ -992,6 +1068,8 @@ function bindStep1() {
     if (z) z.value = "100";
     layoutCurrentPhotos();
   });
+
+  refreshPhotoNotes();
 
   // Drag to position the face (pointer events, ratio offsets — same math as preview).
   const box = document.querySelector(".face-photo");
